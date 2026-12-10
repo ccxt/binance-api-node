@@ -9,6 +9,10 @@ For PRs or issues, head over to the [source repository](https://github.com/Ashla
 
 For contribution guidelines and development instructions, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+#### Need to create a Binance account?
+
+Use this [link](https://accounts.binance.com/register?ref=CCXTCOM) to help the project. It is a referral link: signing up through it supports the maintainers at no cost to you.
+
 #### Community Telegram Chat
 https://t.me/binance_api_node
 
