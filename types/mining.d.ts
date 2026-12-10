@@ -288,4 +288,6 @@ export interface MiningEndpoints extends BinanceRestClient {
     msg: string;
     data: boolean;
   }>;
-} 
+
+  miningAccountEarning(payload: { algo: string; startDate?: number | string; endDate?: number | string; pageIndex?: number | string; pageSize?: number | string; recvWindow?: number | string; }): Promise<any>;
+}

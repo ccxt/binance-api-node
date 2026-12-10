@@ -1,3 +1,4 @@
+import { CandleChartResult } from './market';
 import { BinanceRestClient, OrderSide, OrderStatus, OrderType, TimeInForce } from './base';
 
 export interface DeliveryEndpoints extends BinanceRestClient {
@@ -111,10 +112,10 @@ export interface DeliveryEndpoints extends BinanceRestClient {
     lastId: number;
     count: number;
   }>>;
-  deliveryPrices(): Promise<{
+  deliveryPrices(payload?: { symbol?: string; pair?: string }): Promise<{
     [key: string]: string;
   }>;
-  deliveryAllBookTickers(): Promise<{
+  deliveryAllBookTickers(payload?: { symbol?: string; pair?: string }): Promise<{
     [key: string]: {
       symbol: string;
       pair: string;
@@ -473,4 +474,37 @@ export interface DeliveryEndpoints extends BinanceRestClient {
     tradeId: string;
     infoDetail: string;
   }>>;
-} 
+
+  deliveryTradesHistory(payload: { symbol: string; limit?: number | string; fromId?: number | string; }): Promise<any>;
+  deliveryContinuousCandles(payload: { pair: string; contractType: string; interval: string; startTime?: number | string; endTime?: number | string; limit?: number | string; }): Promise<CandleChartResult[]>;
+  deliveryPremiumIndexCandles(payload: { symbol: string; interval: string; startTime?: number | string; endTime?: number | string; limit?: number | string; }): Promise<CandleChartResult[]>;
+  deliveryFundingInfo(): Promise<any>;
+  deliveryOpenInterest(payload: { symbol: string; }): Promise<any>;
+  deliveryOpenInterestHistory(payload: { pair: string; period: string; contractType?: string; limit?: number | string; startTime?: number | string; endTime?: number | string; }): Promise<any>;
+  deliveryTopLongShortAccountRatio(payload: { pair: string; period: string; contractType?: string; limit?: number | string; startTime?: number | string; endTime?: number | string; }): Promise<any>;
+  deliveryTopLongShortPositionRatio(payload: { pair: string; period: string; contractType?: string; limit?: number | string; startTime?: number | string; endTime?: number | string; }): Promise<any>;
+  deliveryTakerBuySellVolume(payload: { pair: string; contractType: string; period: string; limit?: number | string; startTime?: number | string; endTime?: number | string; }): Promise<any>;
+  deliveryBasis(payload: { pair: string; contractType: string; period: string; limit?: number | string; startTime?: number | string; endTime?: number | string; }): Promise<any>;
+  deliveryConstituents(payload: { symbol: string; }): Promise<any>;
+  deliveryUpdateOrder(payload: { symbol: string; side: string; orderId?: number | string; origClientOrderId?: string; quantity?: number | string; price?: number | string; priceMatch?: string; modifyId?: number | string; recvWindow?: number | string; }): Promise<any>;
+  deliveryUpdateBatchOrders(payload: { batchOrders: any[]; recvWindow?: number | string; }): Promise<any>;
+  deliveryOrderAmendments(payload: { symbol: string; orderId?: number | string; origClientOrderId?: string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<any>;
+  deliveryCountdownCancelAll(payload: { symbol: string; countdownTime: number | string; recvWindow?: number | string; }): Promise<any>;
+  deliveryOpenOrder(payload: { symbol: string; orderId?: number | string; origClientOrderId?: string; recvWindow?: number | string; }): Promise<any>;
+  deliveryForceOrders(payload?: { symbol?: string; autoCloseType?: string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<any>;
+  deliveryAdlQuantile(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  deliveryCreateAlgoOrder(payload: { algoType?: string; symbol: string; side: string; type: string; positionSide?: string; timeInForce?: string; quantity?: number | string; price?: number | string; triggerPrice?: number | string; workingType?: string; priceMatch?: string; closePosition?: string; priceProtect?: string; reduceOnly?: string; activatePrice?: number | string; callbackRate?: number | string; clientAlgoId?: string; newOrderRespType?: string; selfTradePreventionMode?: string; recvWindow?: number | string; }): Promise<any>;
+  deliveryCancelAlgoOrder(payload?: { algoId?: number | string; clientAlgoId?: string; recvWindow?: number | string; }): Promise<any>;
+  deliveryCancelAllAlgoOpenOrders(payload: { symbol: string; recvWindow?: number | string; }): Promise<any>;
+  deliveryGetAlgoOrder(payload?: { algoId?: number | string; clientAlgoId?: string; recvWindow?: number | string; }): Promise<any>;
+  deliveryGetOpenAlgoOrders(payload?: { algoType?: string; symbol?: string; algoId?: number | string; recvWindow?: number | string; }): Promise<any>;
+  deliveryGetAllAlgoOrders(payload: { symbol: string; algoId?: number | string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<any>;
+  deliveryLeverageBracketV2(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  deliveryCommissionRate(payload: { symbol: string; recvWindow?: number | string; }): Promise<any>;
+  deliveryOrderHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<any>;
+  deliveryOrderHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<any>;
+  deliveryTradeHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<any>;
+  deliveryTradeHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<any>;
+  deliveryIncomeHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<any>;
+  deliveryIncomeHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<any>;
+}

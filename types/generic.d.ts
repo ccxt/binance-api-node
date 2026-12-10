@@ -27,7 +27,7 @@ export interface GenericEndpoints extends BinanceRestClient {
   }>;
   ping(): Promise<boolean>;
   time(): Promise<{ serverTime: number }>;
-  exchangeInfo(): Promise<any>;
+  exchangeInfo(payload?: { symbol?: string; symbols?: string[]; permissions?: string | string[]; showPermissionSets?: boolean; symbolStatus?: string }): Promise<any>;
   privateRequest(method: string, url: string, payload: any): Promise<any>;
   publicRequest(method: string, url: string, payload: any): Promise<any>;
 } 

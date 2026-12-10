@@ -99,11 +99,19 @@ export interface MarketEndpoints extends BinanceRestClient {
     mins: number;
     price: string;
   }>;
-  allBookTickers(): Promise<BookTicker[]>;
+  allBookTickers(payload?: { symbol?: string; symbols?: string[] }): Promise<{ [symbol: string]: BookTicker }>;
   ticker24hr(payload: { symbol: string }): Promise<Ticker>;
   tickerPrice(payload: { symbol: string }): Promise<{
     symbol: string;
     price: string;
   }>;
   bookTicker(payload: { symbol: string }): Promise<BookTicker>;
-} 
+
+  executionRules(payload?: { symbol?: string; symbols?: string[]; symbolStatus?: string; }): Promise<any>;
+  uiCandles(payload: { symbol: string; interval: string; startTime?: number | string; endTime?: number | string; timeZone?: string; limit?: number | string; }): Promise<CandleChartResult[]>;
+  rollingWindowTicker(payload?: { symbol?: string; symbols?: string[]; windowSize?: string; type?: string; symbolStatus?: string; }): Promise<any>;
+  tradingDayTicker(payload?: { symbol?: string; symbols?: string[]; timeZone?: string; type?: string; symbolStatus?: string; }): Promise<any>;
+  referencePrice(payload: { symbol: string; }): Promise<any>;
+  referencePriceCalculation(payload: { symbol: string; symbolStatus?: string; }): Promise<any>;
+  historicalBlockTrades(payload: { symbol: string; fromId: number | string; limit?: number | string; }): Promise<any>;
+}

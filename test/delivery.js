@@ -374,16 +374,16 @@ const main = () => {
     })
 
     test('[DELIVERY] deliveryCancelBatchOrders - non-existent orders', async t => {
-        try {
-            await client.deliveryCancelBatchOrders({
-                symbol: 'BTCUSD_PERP',
-                orderIdList: [999999999998, 999999999999],
-                recvWindow: 60000,
-            })
-            t.fail('Should have thrown error for non-existent orders')
-        } catch (e) {
-            t.truthy(e.message)
-        }
+        const result = await client.deliveryCancelBatchOrders({
+            symbol: 'BTCUSD_PERP',
+            orderIdList: [999999999998, 999999999999],
+            recvWindow: 60000,
+        })
+
+        // The list is JSON-encoded, so the API answers with one error entry per order
+        t.true(Array.isArray(result), 'Should return an array')
+        t.is(result.length, 2)
+        result.forEach(item => t.truthy(item.code || item.orderId))
     })
 
     // ===== Trading History Tests =====

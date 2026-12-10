@@ -286,6 +286,61 @@ export interface MarginEndpoints extends BinanceRestClient {
   }): Promise<any>;
 
   // Loan endpoints
-  marginLoan(params: { asset: string; amount: string }): Promise<{ tranId: number }>;
-  marginRepay(params: { asset: string; amount: string }): Promise<{ tranId: number }>;
-} 
+  marginLoan(params: { asset: string; amount: string; isIsolated?: string; symbol?: string }): Promise<{ tranId: number }>;
+  marginRepay(params: { asset: string; amount: string; isIsolated?: string; symbol?: string }): Promise<{ tranId: number }>;
+
+  marginBorrowRepay(payload: { asset: string; isIsolated: string; amount: string; type: string; symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginBorrowRepayHistory(payload: { type: string; asset?: string; isolatedSymbol?: string; txId?: number | string; startTime?: number | string; endTime?: number | string; current?: number | string; size?: number | string; recvWindow?: number | string; }): Promise<any>;
+  marginTransferHistory(payload?: { asset?: string; type?: string; startTime?: number | string; endTime?: number | string; current?: number | string; size?: number | string; isolatedSymbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginMaxTransferable(payload: { asset: string; isolatedSymbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginSetMaxLeverage(payload: { maxLeverage: number | string; }): Promise<any>;
+  marginTradeCoeff(payload?: { recvWindow?: number | string; }): Promise<any>;
+  marginCapitalFlowV2(payload?: { asset?: string; symbol?: string; type?: string; startTime?: number | string; endTime?: number | string; fromId?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<any>;
+  marginCrossFeeData(payload?: { vipLevel?: number | string; coin?: string; recvWindow?: number | string; }): Promise<any>;
+  marginIsolatedFeeData(payload?: { vipLevel?: number | string; symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginIsolatedAccountLimit(payload?: { recvWindow?: number | string; }): Promise<any>;
+  marginIsolatedTier(payload: { symbol: string; tier?: number | string; recvWindow?: number | string; }): Promise<any>;
+  marginNextHourlyInterestRate(payload: { assets: string; isIsolated: string; }): Promise<any>;
+  marginInterestRateHistory(payload: { asset: string; vipLevel?: number | string; startTime?: number | string; endTime?: number | string; recvWindow?: number | string; }): Promise<any>;
+  marginAllAssets(payload?: { asset?: string; }): Promise<any>;
+  marginAllPairs(payload?: { symbol?: string; }): Promise<any>;
+  marginPriceIndex(payload: { symbol: string; }): Promise<any>;
+  marginCrossCollateralRatio(): Promise<any>;
+  marginLeverageBracket(): Promise<any>;
+  marginRiskBasedLiquidationRatio(): Promise<any>;
+  marginRestrictedAssets(): Promise<any>;
+  marginAvailableInventory(payload: { type: string; }): Promise<any>;
+  marginDelistSchedule(payload?: { recvWindow?: number | string; }): Promise<any>;
+  marginListSchedule(payload?: { recvWindow?: number | string; }): Promise<any>;
+  marginLimitPricePairs(): Promise<any>;
+  marginOrderOto(payload: { symbol: string; workingType: string; workingSide: string; workingPrice: number | string; workingQuantity: number | string; workingIcebergQty: number | string; pendingType: string; pendingSide: string; pendingQuantity: number | string; isIsolated?: string; listClientOrderId?: string; newOrderRespType?: string; sideEffectType?: string; selfTradePreventionMode?: string; autoRepayAtCancel?: boolean | string; workingClientOrderId?: string; workingTimeInForce?: string; pendingClientOrderId?: string; pendingPrice?: number | string; pendingStopPrice?: number | string; pendingTrailingDelta?: number | string; pendingIcebergQty?: number | string; pendingTimeInForce?: string; }): Promise<any>;
+  marginOrderOtoco(payload: { symbol: string; workingType: string; workingSide: string; workingPrice: number | string; workingQuantity: number | string; pendingSide: string; pendingQuantity: number | string; pendingAboveType: string; isIsolated?: string; sideEffectType?: string; autoRepayAtCancel?: boolean | string; listClientOrderId?: string; newOrderRespType?: string; selfTradePreventionMode?: string; workingClientOrderId?: string; workingIcebergQty?: number | string; workingTimeInForce?: string; pendingAboveClientOrderId?: string; pendingAbovePrice?: number | string; pendingAboveStopPrice?: number | string; pendingAboveTrailingDelta?: number | string; pendingAboveIcebergQty?: number | string; pendingAboveTimeInForce?: string; pendingBelowType?: string; pendingBelowClientOrderId?: string; pendingBelowPrice?: number | string; pendingBelowStopPrice?: number | string; pendingBelowTrailingDelta?: number | string; pendingBelowIcebergQty?: number | string; pendingBelowTimeInForce?: string; }): Promise<any>;
+  marginCancelOrderOco(payload: { symbol: string; isIsolated?: string; orderListId?: number | string; listClientOrderId?: string; newClientOrderId?: string; recvWindow?: number | string; }): Promise<any>;
+  marginAllOrdersOco(payload?: { isIsolated?: string; symbol?: string; fromId?: number | string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<any>;
+  marginOpenOrdersOco(payload?: { isIsolated?: string; symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginOpenOrdersOto(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginOrderRateLimit(payload?: { isIsolated?: string; symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginMyPreventedMatches(payload: { symbol: string; preventedMatchId?: number | string; orderId?: number | string; fromPreventedMatchId?: number | string; isIsolated?: string; recvWindow?: number | string; }): Promise<any>;
+  marginForceLiquidationRecord(payload?: { startTime?: number | string; endTime?: number | string; isolatedSymbol?: string; current?: number | string; size?: number | string; recvWindow?: number | string; }): Promise<any>;
+  marginManualLiquidation(payload: { type: string; symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginSmallLiabilityExchangeCoins(payload?: { recvWindow?: number | string; }): Promise<any>;
+  marginSmallLiabilityExchange(payload: { assetNames: string; recvWindow?: number | string; }): Promise<any>;
+  marginSmallLiabilityExchangeHistory(payload: { current: number | string; size: number | string; startTime?: number | string; endTime?: number | string; recvWindow?: number | string; }): Promise<any>;
+  marginLiquidationLoan(payload?: { recvWindow?: number | string; }): Promise<any>;
+  marginLiquidationLoanRepay(payload: { asset: string; amount: number | string; recvWindow?: number | string; }): Promise<any>;
+  marginLiquidationLoanRepayHistory(payload?: { startTime?: number | string; endTime?: number | string; current?: number | string; size?: number | string; recvWindow?: number | string; }): Promise<any>;
+  marginCreateSpecialKey(payload: { apiName: string; symbol?: string; ip?: string; publicKey?: string; permissionMode?: string; recvWindow?: number | string; }): Promise<any>;
+  marginGetSpecialKey(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginSpecialKeyList(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginDeleteSpecialKey(payload?: { apiName?: string; symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginEditSpecialKeyIp(payload: { ip: string; symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  marginExitSpecialKeyMode(payload?: { recvWindow?: number | string; }): Promise<any>;
+  marginGetDataStream(): Promise<any>;
+  marginKeepDataStream(payload: { listenKey: string; }): Promise<any>;
+  marginCloseDataStream(): Promise<any>;
+  marginGetDataStreamV2(): Promise<any>;
+  marginKeepDataStreamV2(): Promise<any>;
+  marginCloseDataStreamV2(): Promise<any>;
+  marginAllOrders(payload?: any): Promise<any>;
+  marginMyTrades(payload?: any): Promise<any>;
+}

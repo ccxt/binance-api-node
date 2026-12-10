@@ -1,3 +1,4 @@
+import { CandleChartResult } from './market';
 import { BinanceRestClient, OrderSide, OrderStatus, OrderType, TimeInForce } from './base';
 
 export interface FuturesOrderResponse {
@@ -40,7 +41,7 @@ export interface FuturesEndpoints extends BinanceRestClient {
   futuresTime(): Promise<{
     serverTime: number;
   }>;
-  futuresExchangeInfo(): Promise<any>;
+  futuresExchangeInfo(payload?: { symbol?: string }): Promise<any>;
   futuresBook(payload: { symbol: string; limit?: number }): Promise<{
     lastUpdateId: number;
     asks: Array<[string, string]>;
@@ -168,7 +169,7 @@ export interface FuturesEndpoints extends BinanceRestClient {
   futuresPrices(payload?: { symbol?: string }): Promise<{
     [key: string]: string;
   }>;
-  futuresAllBookTickers(): Promise<{
+  futuresAllBookTickers(payload?: { symbol?: string }): Promise<{
     [key: string]: {
       symbol: string;
       bidPrice: string;
@@ -698,4 +699,50 @@ export interface FuturesEndpoints extends BinanceRestClient {
     takerCommissionRate: string;
     rpiCommissionRate?: string;
   }>;
+
+  futuresTradesHistory(payload: { symbol: string; limit?: number | string; fromId?: number | string; }): Promise<any>;
+  futuresContinuousCandles(payload: { pair: string; contractType: string; interval: string; startTime?: number | string; endTime?: number | string; limit?: number | string; }): Promise<CandleChartResult[]>;
+  futuresPremiumIndexCandles(payload: { symbol: string; interval: string; startTime?: number | string; endTime?: number | string; limit?: number | string; }): Promise<CandleChartResult[]>;
+  futuresPriceTicker(payload?: { symbol?: string; }): Promise<any>;
+  futuresFundingInfo(): Promise<any>;
+  futuresOpenInterest(payload: { symbol: string; }): Promise<any>;
+  futuresOpenInterestHistory(payload: { symbol: string; period: string; limit?: number | string; startTime?: number | string; endTime?: number | string; }): Promise<any>;
+  futuresTopLongShortAccountRatio(payload: { symbol: string; period: string; limit?: number | string; startTime?: number | string; endTime?: number | string; }): Promise<any>;
+  futuresTopLongShortPositionRatio(payload: { symbol: string; period: string; limit?: number | string; startTime?: number | string; endTime?: number | string; }): Promise<any>;
+  futuresTakerBuySellVolume(payload: { symbol: string; period: string; limit?: number | string; startTime?: number | string; endTime?: number | string; }): Promise<any>;
+  futuresBasis(payload: { pair: string; contractType: string; period: string; limit?: number | string; startTime?: number | string; endTime?: number | string; }): Promise<any>;
+  futuresDeliveryPrice(payload: { pair: string; }): Promise<any>;
+  futuresIndexInfo(payload?: { symbol?: string; }): Promise<any>;
+  futuresAssetIndex(payload?: { symbol?: string; }): Promise<any>;
+  futuresConstituents(payload: { symbol: string; }): Promise<any>;
+  futuresInsuranceBalance(payload?: { symbol?: string; }): Promise<any>;
+  futuresTradingSchedule(): Promise<any>;
+  futuresConvertExchangeInfo(payload?: { fromAsset?: string; toAsset?: string; }): Promise<any>;
+  futuresOrderTest(payload: { symbol: string; side: string; type: string; positionSide?: string; reduceOnly?: string; quantity?: number | string; price?: number | string; newClientOrderId?: string; stopPrice?: number | string; closePosition?: string; activationPrice?: number | string; callbackRate?: number | string; timeInForce?: string; workingType?: string; priceProtect?: string; newOrderRespType?: string; priceMatch?: string; selfTradePreventionMode?: string; goodTillDate?: number | string; recvWindow?: number | string; }): Promise<any>;
+  futuresUpdateBatchOrders(payload: { batchOrders: any[]; recvWindow?: number | string; }): Promise<any>;
+  futuresOrderAmendments(payload: { symbol: string; orderId?: number | string; origClientOrderId?: string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<any>;
+  futuresCountdownCancelAll(payload: { symbol: string; countdownTime: number | string; recvWindow?: number | string; }): Promise<any>;
+  futuresOpenOrder(payload: { symbol: string; orderId?: number | string; origClientOrderId?: string; recvWindow?: number | string; }): Promise<any>;
+  futuresForceOrders(payload?: { symbol?: string; autoCloseType?: string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<any>;
+  futuresAdlQuantile(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  futuresPositionRiskV3(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  futuresAccountInfoV3(payload?: { recvWindow?: number | string; }): Promise<any>;
+  futuresAccountBalanceV3(payload?: { recvWindow?: number | string; }): Promise<any>;
+  futuresAccountConfig(payload?: { recvWindow?: number | string; }): Promise<any>;
+  futuresSymbolConfig(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  futuresApiTradingStatus(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<any>;
+  futuresOrderRateLimit(payload?: { recvWindow?: number | string; }): Promise<any>;
+  futuresGetFeeBurn(payload?: { recvWindow?: number | string; }): Promise<any>;
+  futuresSetFeeBurn(payload: { feeBurn: string; recvWindow?: number | string; }): Promise<any>;
+  futuresPmAccountInfo(payload: { asset: string; recvWindow?: number | string; }): Promise<any>;
+  futuresStockContract(payload?: { recvWindow?: number | string; }): Promise<any>;
+  futuresOrderHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<any>;
+  futuresOrderHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<any>;
+  futuresTradeHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<any>;
+  futuresTradeHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<any>;
+  futuresIncomeHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<any>;
+  futuresIncomeHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<any>;
+  futuresConvertGetQuote(payload: { fromAsset: string; toAsset: string; fromAmount?: number | string; toAmount?: number | string; validTime?: string; recvWindow?: number | string; }): Promise<any>;
+  futuresConvertAcceptQuote(payload: { quoteId: string; recvWindow?: number | string; }): Promise<any>;
+  futuresConvertOrderStatus(payload?: { orderId?: string; quoteId?: string; }): Promise<any>;
 }
