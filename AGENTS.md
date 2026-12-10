@@ -47,9 +47,10 @@ Pass payloads through untouched unless there is a reason not to. Parameter names
 ## Behaviour to preserve
 
 - Arrays and plain objects in a payload are JSON-encoded (`symbols`, `orderIdList`, `batchOrders`). Strings are sent as given, so pre-stringified lists keep working.
-- `batchOrders` values are converted to strings: Binance treats numbers inside the list as missing.
+- `batchOrders` is the exception: an array or a stringified list is parsed, its values are converted to strings (Binance treats numbers inside the list as missing), and it is encoded again.
 - Responses are parsed with `json-bigint`, so integers above 15 digits are BigNumber objects. Do not replace it with `JSON.parse`, and do not `JSON.stringify` payload values (use `JSONbig.stringify`).
-- Order helpers inject a client order id prefix (`spotP` / `futuresP`) when the caller gives none. Do not remove or change these prefixes.
+- Every method that places an order fills in the client order id the caller left out, using `spotP()` for spot and margin (including `/papi/v1/margin/*`) and `futuresP()` for USDⓈ-M, COIN-M and PAPI um/cm. This covers `newClientOrderId`, `clientAlgoId`, `newClientStrategyId`, each order in a POST `batchOrders`, and `listClientOrderId` plus every leg id of an order list. Do not remove or change these prefixes, and give any new order-placing method the same treatment (`withClientIds`). `test/static-new-endpoints.js` asserts the prefix for every such method.
+- Return types in `types/*.d.ts` were checked against live demo responses. Fields that can exceed 15 digits are typed `number | BigNumberLike`.
 - Helpers must not mutate the caller's payload object.
 - `futuresOrder` routes conditional order types to `/fapi/v1/algoOrder`.
 

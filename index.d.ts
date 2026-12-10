@@ -33,6 +33,8 @@ export interface BinanceRest extends
 
 export * from './types/base';
 
+export { BigNumberLike } from './types/shared';
+
 export {
   BinanceRestOptions,
   RateLimitType,

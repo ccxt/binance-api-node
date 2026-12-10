@@ -79,8 +79,12 @@ const info = {}
 /**
  * Build query string for uri encoded url based on json object
  */
-const isPlainObject = v =>
-    v !== null && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype
+// Objects parsed by JSONbig have no prototype, BigNumber instances are not plain objects
+const isPlainObject = v => {
+    if (v === null || typeof v !== 'object') return false
+    const proto = Object.getPrototypeOf(v)
+    return proto === Object.prototype || proto === null
+}
 
 // Binance expects list/object parameters (symbols, batchOrders, orderIdList, ...)
 // as JSON, e.g. symbols=["BTCUSDT","ETHUSDT"]. JSONbig keeps big number ids intact.
@@ -358,40 +362,66 @@ const candles = (pubCall, payload, endpoint = '/api/v3/klines') =>
     )
 
 /**
- * Batch endpoints only accept string values inside the `batchOrders` list
- * (numbers are rejected as "not sent"), so scalars are converted when a list is given.
+ * Returns a copy of the payload where every listed client id that the caller
+ * did not provide is filled with a generated one (`spotP` / `futuresP`).
  */
-const batchPayload = payload => {
-    if (!payload || !Array.isArray(payload.batchOrders)) return payload
+const withClientIds = (payload, keys, generate) => {
+    const newPayload = { ...payload }
+
+    keys.forEach(key => {
+        if (!newPayload[key]) {
+            newPayload[key] = generate()
+        }
+    })
+
+    return newPayload
+}
+
+/**
+ * Prepares the `batchOrders` list of the batch endpoints. The list can be an array
+ * or an already stringified JSON list.
+ * - `generate` (new orders only) fills the missing `newClientOrderId` of each order
+ * - values are converted to strings: Binance treats numbers inside the list as "not sent"
+ */
+const batchPayload = (payload, generate) => {
+    if (!payload || !payload.batchOrders) return payload
+
+    let orders = payload.batchOrders
+    if (typeof orders === 'string') {
+        try {
+            orders = JSONbig.parse(orders)
+        } catch (e) {
+            return payload
+        }
+    }
+    if (!Array.isArray(orders)) return payload
 
     return {
         ...payload,
-        batchOrders: payload.batchOrders.map(o =>
-            isPlainObject(o)
-                ? Object.keys(o).reduce(
-                      (out, k) => (
-                          (out[k] =
-                              o[k] !== null && o[k] !== undefined && !isPlainObject(o[k])
-                                  ? String(o[k])
-                                  : o[k]),
-                          out
-                      ),
-                      {},
-                  )
-                : o,
-        ),
+        batchOrders: orders.map(o => {
+            if (!isPlainObject(o)) return o
+
+            const withId = generate ? withClientIds(o, ['newClientOrderId'], generate) : o
+
+            return Object.keys(withId).reduce((out, k) => {
+                const v = withId[k]
+                out[k] = v !== null && v !== undefined && !isPlainObject(v) ? String(v) : v
+                return out
+            }, {})
+        }),
     }
 }
 
 /**
- * Create a new order list (OCO, OTO, OTOCO, OPO, OPOCO)
+ * Create a new order list (OCO, OTO, OTOCO, OPO, OPOCO).
+ * `legs` are the client order id parameters of the orders of the list, a leg is only
+ * tagged when the order it belongs to is part of the request (`<leg>Type` is sent).
  */
-const orderList = (privCall, payload = {}, url, requires = ['symbol']) => {
-    const newPayload = { ...payload }
-
-    if (!newPayload.listClientOrderId) {
-        newPayload.listClientOrderId = spotP()
-    }
+const orderList = (privCall, payload = {}, url, legs = [], requires = ['symbol']) => {
+    const keys = ['listClientOrderId'].concat(
+        legs.map(leg => `${leg}ClientOrderId`).filter((key, i) => payload[`${legs[i]}Type`]),
+    )
+    const newPayload = withClientIds(payload, keys, spotP)
 
     return checkParams('orderList', newPayload, requires) && privCall(url, newPayload, 'POST')
 }
@@ -400,11 +430,8 @@ const orderList = (privCall, payload = {}, url, requires = ['symbol']) => {
  * Create a new algo (conditional) order
  */
 const algoOrder = (privCall, payload = {}, url) => {
-    const newPayload = { ...payload }
+    const newPayload = withClientIds(payload, ['clientAlgoId'], futuresP)
 
-    if (!newPayload.clientAlgoId) {
-        newPayload.clientAlgoId = futuresP()
-    }
     if (!newPayload.algoType) {
         newPayload.algoType = 'CONDITIONAL'
     }
@@ -415,9 +442,15 @@ const algoOrder = (privCall, payload = {}, url) => {
 const isContractURL = path => {
     const isFutures = path.includes('/fapi') || path.includes('/futures')
     const isDelivery = path.includes('/dapi')
-    const isPortfolioMargin = path.includes('/papi')
+    // `/papi/v1/margin/*` are margin (spot) orders placed through the portfolio margin API
+    const isPortfolioMargin = path.includes('/papi') && !path.includes('/papi/v1/margin')
     return isFutures || isDelivery || isPortfolioMargin
 }
+
+/**
+ * Client id generator matching the product of the endpoint (spot/margin vs futures)
+ */
+const clientIdFor = path => (isContractURL(path) ? futuresP : spotP)
 
 /**
  * Create a new order wrapper for market order simplicity
@@ -426,7 +459,7 @@ const order = (privCall, payload = {}, url) => {
     const newPayload =
         ['LIMIT', 'STOP_LOSS_LIMIT', 'TAKE_PROFIT_LIMIT'].includes(payload.type) || !payload.type
             ? { timeInForce: 'GTC', ...payload }
-            : payload
+            : { ...payload }
 
     const requires = ['symbol', 'side']
 
@@ -465,13 +498,15 @@ const orderOco = (privCall, payload = {}, url) => {
             ? { stopLimitTimeInForce: 'GTC', ...payload }
             : payload
 
-    if (!newPayload.listClientOrderId) {
-        newPayload.listClientOrderId = spotP()
-    }
+    const tagged = withClientIds(
+        newPayload,
+        ['listClientOrderId', 'limitClientOrderId', 'stopClientOrderId'],
+        spotP,
+    )
 
     return (
-        checkParams('order', newPayload, ['symbol', 'side', 'quantity', 'price', 'stopPrice']) &&
-        privCall(url, newPayload, 'POST')
+        checkParams('order', tagged, ['symbol', 'side', 'quantity', 'price', 'stopPrice']) &&
+        privCall(url, tagged, 'POST')
     )
 }
 
@@ -608,21 +643,37 @@ export default opts => {
 
         // Order lists, SOR and order/account queries
         orderListOco: payload =>
-            orderList(privCall, payload, '/api/v3/orderList/oco', [
-                'symbol',
-                'side',
-                'quantity',
-                'aboveType',
-                'belowType',
+            orderList(
+                privCall,
+                payload,
+                '/api/v3/orderList/oco',
+                ['above', 'below'],
+                ['symbol', 'side', 'quantity', 'aboveType', 'belowType'],
+            ),
+        orderListOto: payload =>
+            orderList(privCall, payload, '/api/v3/orderList/oto', ['working', 'pending']),
+        orderListOtoco: payload =>
+            orderList(privCall, payload, '/api/v3/orderList/otoco', [
+                'working',
+                'pendingAbove',
+                'pendingBelow',
             ]),
-        orderListOto: payload => orderList(privCall, payload, '/api/v3/orderList/oto'),
-        orderListOtoco: payload => orderList(privCall, payload, '/api/v3/orderList/otoco'),
-        orderListOpo: payload => orderList(privCall, payload, '/api/v3/orderList/opo'),
-        orderListOpoco: payload => orderList(privCall, payload, '/api/v3/orderList/opoco'),
+        orderListOpo: payload =>
+            orderList(privCall, payload, '/api/v3/orderList/opo', ['working', 'pending']),
+        orderListOpoco: payload =>
+            orderList(privCall, payload, '/api/v3/orderList/opoco', [
+                'working',
+                'pendingAbove',
+                'pendingBelow',
+            ]),
         sorOrder: payload => order(privCall, payload, '/api/v3/sor/order'),
         sorOrderTest: payload => order(privCall, payload, '/api/v3/sor/order/test'),
         orderAmendKeepPriority: payload =>
-            privCall('/api/v3/order/amend/keepPriority', payload, 'PUT'),
+            privCall(
+                '/api/v3/order/amend/keepPriority',
+                withClientIds(payload, ['newClientOrderId'], spotP),
+                'PUT',
+            ),
         orderAmendments: payload => privCall('/api/v3/order/amendments', payload),
         openOrderLists: payload => privCall('/api/v3/openOrderList', payload),
         orderRateLimit: payload => privCall('/api/v3/rateLimit/order', payload),
@@ -804,7 +855,7 @@ export default opts => {
             return privCall('/fapi/v1/order', payload, 'PUT')
         },
         futuresBatchOrders: payload =>
-            privCall('/fapi/v1/batchOrders', batchPayload(payload), 'POST'),
+            privCall('/fapi/v1/batchOrders', batchPayload(payload, futuresP), 'POST'),
         futuresGetOrder: payload => {
             // Check if this is a request for a conditional/algo order
             const isConditional = payload?.conditional
@@ -996,7 +1047,7 @@ export default opts => {
             pubCall('/dapi/v1/fundingRate', payload),
         deliveryOrder: payload => order(privCall, payload, '/dapi/v1/order'),
         deliveryBatchOrders: payload =>
-            privCall('/dapi/v1/batchOrders', batchPayload(payload), 'POST'),
+            privCall('/dapi/v1/batchOrders', batchPayload(payload, futuresP), 'POST'),
         deliveryGetOrder: payload => privCall('/dapi/v1/order', payload),
         deliveryCancelOrder: payload => privCall('/dapi/v1/order', payload, 'DELETE'),
         deliveryCancelAllOpenOrders: payload =>
@@ -1069,16 +1120,56 @@ export default opts => {
         papiPing: () => privCall('/papi/v1/ping'),
         papiAccount: () => privCall('/papi/v1/account'),
         papiBalance: payload => privCall('/papi/v1/balance', payload),
-        papiUmOrder: payload => privCall('/papi/v1/um/order', payload, 'POST'),
+        papiUmOrder: payload =>
+            privCall(
+                '/papi/v1/um/order',
+                withClientIds(payload, ['newClientOrderId'], clientIdFor('/papi/v1/um/order')),
+                'POST',
+            ),
         papiUmConditionalOrder: payload =>
-            privCall('/papi/v1/um/conditional/order', payload, 'POST'),
-        papiCmOrder: payload => privCall('/papi/v1/cm/order', payload, 'POST'),
+            privCall(
+                '/papi/v1/um/conditional/order',
+                withClientIds(
+                    payload,
+                    ['newClientStrategyId'],
+                    clientIdFor('/papi/v1/um/conditional/order'),
+                ),
+                'POST',
+            ),
+        papiCmOrder: payload =>
+            privCall(
+                '/papi/v1/cm/order',
+                withClientIds(payload, ['newClientOrderId'], clientIdFor('/papi/v1/cm/order')),
+                'POST',
+            ),
         papiCmConditionalOrder: payload =>
-            privCall('/papi/v1/cm/conditional/order', payload, 'POST'),
-        papiMarginOrder: payload => privCall('/papi/v1/margin/order', payload, 'POST'),
+            privCall(
+                '/papi/v1/cm/conditional/order',
+                withClientIds(
+                    payload,
+                    ['newClientStrategyId'],
+                    clientIdFor('/papi/v1/cm/conditional/order'),
+                ),
+                'POST',
+            ),
+        papiMarginOrder: payload =>
+            privCall(
+                '/papi/v1/margin/order',
+                withClientIds(payload, ['newClientOrderId'], clientIdFor('/papi/v1/margin/order')),
+                'POST',
+            ),
         papiMarginLoan: payload => privCall('/papi/v1/marginLoan', payload, 'POST'),
         papiRepayLoan: payload => privCall('/papi/v1/repayLoan', payload, 'POST'),
-        papiMarginOrderOco: payload => privCall('/papi/v1/margin/order/oco', payload, 'POST'),
+        papiMarginOrderOco: payload =>
+            privCall(
+                '/papi/v1/margin/order/oco',
+                withClientIds(
+                    payload,
+                    ['listClientOrderId', 'limitClientOrderId', 'stopClientOrderId'],
+                    spotP,
+                ),
+                'POST',
+            ),
         papiUmCancelOrder: payload => privCall('/papi/v1/um/order', payload, 'DELETE'),
         papiUmCancelAllOpenOrders: payload =>
             privCall('/papi/v1/um/allOpenOrders', payload, 'DELETE'),
@@ -1289,8 +1380,14 @@ export default opts => {
         marginDelistSchedule: payload => optKeyCall('/sapi/v1/margin/delist-schedule', payload),
         marginListSchedule: payload => optKeyCall('/sapi/v1/margin/list-schedule', payload),
         marginLimitPricePairs: payload => optKeyCall('/sapi/v1/margin/limit-price-pairs', payload),
-        marginOrderOto: payload => orderList(privCall, payload, '/sapi/v1/margin/order/oto'),
-        marginOrderOtoco: payload => orderList(privCall, payload, '/sapi/v1/margin/order/otoco'),
+        marginOrderOto: payload =>
+            orderList(privCall, payload, '/sapi/v1/margin/order/oto', ['working', 'pending']),
+        marginOrderOtoco: payload =>
+            orderList(privCall, payload, '/sapi/v1/margin/order/otoco', [
+                'working',
+                'pendingAbove',
+                'pendingBelow',
+            ]),
         marginCancelOrderOco: payload => privCall('/sapi/v1/margin/orderList', payload, 'DELETE'),
         marginAllOrdersOco: payload => privCall('/sapi/v1/margin/allOrderList', payload),
         marginOpenOrdersOco: payload => privCall('/sapi/v1/margin/openOrderList', payload),

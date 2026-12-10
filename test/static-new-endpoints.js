@@ -1987,24 +1987,148 @@ test.serial('[REST] undefined params are not sent', async t => {
     t.deepEqual(intercepted.query, { symbol: 'BTCUSDT' })
 })
 
+const SPOT_PREFIX = 'x-TKT5PX2F'
+const FUTURES_PREFIX = 'x-cvBPrNm9'
+
 test.serial('[REST] batchOrders values are sent as strings', async t => {
-    for (const name of [
-        'futuresBatchOrders',
-        'futuresUpdateBatchOrders',
-        'deliveryBatchOrders',
-        'deliveryUpdateBatchOrders',
-    ]) {
-        await binance[name]({
-            batchOrders: [{ orderId: 123, symbol: 'BTCUSDT', quantity: 0.01, price: 40000 }],
-        })
-        t.deepEqual(JSON.parse(intercepted.query.batchOrders), [
-            { orderId: '123', symbol: 'BTCUSDT', quantity: '0.01', price: '40000' },
-        ])
+    const sample = { orderId: 123, symbol: 'BTCUSDT', quantity: 0.01, price: 40000 }
+    const asStrings = { orderId: '123', symbol: 'BTCUSDT', quantity: '0.01', price: '40000' }
+
+    // modifying orders: the list is sent as given, with string values
+    for (const name of ['futuresUpdateBatchOrders', 'deliveryUpdateBatchOrders']) {
+        await binance[name]({ batchOrders: [sample] })
+        t.is(intercepted.method, 'PUT')
+        t.deepEqual(JSON.parse(intercepted.query.batchOrders), [asStrings])
     }
 
-    const raw = JSON.stringify([{ symbol: 'BTCUSDT', quantity: '1' }])
+    // placing orders: every order also gets a client order id
+    for (const name of ['futuresBatchOrders', 'deliveryBatchOrders']) {
+        const batchOrders = [sample, { ...sample, newClientOrderId: 'mine' }]
+        await binance[name]({ batchOrders })
+        t.is(intercepted.method, 'POST')
+        const sent = JSON.parse(intercepted.query.batchOrders)
+        t.true(sent[0].newClientOrderId.startsWith(FUTURES_PREFIX), name)
+        t.is(sent[1].newClientOrderId, 'mine')
+        t.deepEqual(
+            { ...sent[0], newClientOrderId: undefined },
+            {
+                ...asStrings,
+                newClientOrderId: undefined,
+            },
+        )
+        // the caller's orders are not mutated
+        t.deepEqual(batchOrders[0], sample)
+    }
+
+    // a list that is already a JSON string is handled the same way
+    const raw = JSON.stringify([{ symbol: 'BTCUSDT', quantity: 1 }])
     await binance.futuresBatchOrders({ batchOrders: raw })
-    t.is(intercepted.query.batchOrders, raw)
+    const fromString = JSON.parse(intercepted.query.batchOrders)
+    t.is(fromString[0].quantity, '1')
+    t.true(fromString[0].newClientOrderId.startsWith(FUTURES_PREFIX))
+
+    await binance.futuresUpdateBatchOrders({ batchOrders: raw })
+    t.deepEqual(JSON.parse(intercepted.query.batchOrders), [{ symbol: 'BTCUSDT', quantity: '1' }])
+})
+
+test.serial('[REST] single orders carry the spot or futures prefix', async t => {
+    const base = { symbol: 'BTCUSDT', side: 'BUY', type: 'LIMIT', quantity: '1', price: '1' }
+    const cases = [
+        ['order', SPOT_PREFIX, 'newClientOrderId'],
+        ['orderTest', SPOT_PREFIX, 'newClientOrderId'],
+        ['sorOrder', SPOT_PREFIX, 'newClientOrderId'],
+        ['sorOrderTest', SPOT_PREFIX, 'newClientOrderId'],
+        ['marginOrder', SPOT_PREFIX, 'newClientOrderId'],
+        ['papiMarginOrder', SPOT_PREFIX, 'newClientOrderId'],
+        ['futuresOrder', FUTURES_PREFIX, 'newClientOrderId'],
+        ['futuresOrderTest', FUTURES_PREFIX, 'newClientOrderId'],
+        ['deliveryOrder', FUTURES_PREFIX, 'newClientOrderId'],
+        ['papiUmOrder', FUTURES_PREFIX, 'newClientOrderId'],
+        ['papiCmOrder', FUTURES_PREFIX, 'newClientOrderId'],
+        ['papiUmConditionalOrder', FUTURES_PREFIX, 'newClientStrategyId'],
+        ['papiCmConditionalOrder', FUTURES_PREFIX, 'newClientStrategyId'],
+    ]
+    for (const [name, prefix, key] of cases) {
+        const payload = { ...base }
+        await binance[name](payload)
+        t.is(intercepted.method, 'POST', name)
+        t.true(intercepted.query[key].startsWith(prefix), `${name}: ${intercepted.query[key]}`)
+        t.deepEqual(payload, base, `${name} must not mutate the payload`)
+
+        await binance[name]({ ...base, [key]: 'mine' })
+        t.is(intercepted.query[key], 'mine', name)
+    }
+
+    // conditional futures orders are routed to the algo endpoint
+    await binance.futuresOrder({ ...base, type: 'STOP_MARKET', stopPrice: '2' })
+    t.is(intercepted.path, '/fapi/v1/algoOrder')
+    t.true(intercepted.query.clientAlgoId.startsWith(FUTURES_PREFIX))
+
+    for (const name of [
+        'futuresCreateAlgoOrder',
+        'deliveryCreateAlgoOrder',
+        'papiUmAlgoOrder',
+        'papiCmAlgoOrder',
+    ]) {
+        await binance[name]({ ...base, type: 'STOP_MARKET' })
+        t.true(intercepted.query.clientAlgoId.startsWith(FUTURES_PREFIX), name)
+    }
+
+    await binance.orderAmendKeepPriority({ symbol: 'BTCUSDT', orderId: 1, newQty: '1' })
+    t.true(intercepted.query.newClientOrderId.startsWith(SPOT_PREFIX))
+
+    await binance.updateOrder({ ...base, cancelReplaceMode: 'STOP_ON_FAILURE' })
+    t.true(intercepted.query.newClientOrderId.startsWith(SPOT_PREFIX))
+})
+
+test.serial('[REST] every leg of an order list carries the spot prefix', async t => {
+    const tagged = keys => {
+        keys.forEach(key =>
+            t.true(
+                (intercepted.query[key] || '').startsWith(SPOT_PREFIX),
+                `${intercepted.path} ${key}: ${intercepted.query[key]}`,
+            ),
+        )
+        const others = Object.keys(intercepted.query).filter(
+            key =>
+                key.endsWith('ClientOrderId') &&
+                !keys.includes(key) &&
+                intercepted.query[key] !== 'mine',
+        )
+        t.deepEqual(others, [], intercepted.path)
+    }
+    const base = { symbol: 'BTCUSDT', side: 'SELL', quantity: '1' }
+
+    await binance.orderListOco({ ...base, aboveType: 'LIMIT_MAKER', belowType: 'STOP_LOSS' })
+    tagged(['listClientOrderId', 'aboveClientOrderId', 'belowClientOrderId'])
+
+    const oto = { symbol: 'BTCUSDT', workingType: 'LIMIT', pendingType: 'MARKET' }
+    for (const name of ['orderListOto', 'orderListOpo', 'marginOrderOto']) {
+        await binance[name](oto)
+        tagged(['listClientOrderId', 'workingClientOrderId', 'pendingClientOrderId'])
+    }
+
+    for (const name of ['orderListOtoco', 'orderListOpoco', 'marginOrderOtoco']) {
+        // the below leg is optional: it only gets an id when it is part of the order
+        await binance[name]({ symbol: 'BTCUSDT', workingType: 'LIMIT', pendingAboveType: 'LIMIT' })
+        tagged(['listClientOrderId', 'workingClientOrderId', 'pendingAboveClientOrderId'])
+
+        await binance[name]({
+            symbol: 'BTCUSDT',
+            workingType: 'LIMIT',
+            pendingAboveType: 'LIMIT_MAKER',
+            pendingBelowType: 'STOP_LOSS',
+            workingClientOrderId: 'mine',
+        })
+        tagged(['listClientOrderId', 'pendingAboveClientOrderId', 'pendingBelowClientOrderId'])
+        t.is(intercepted.query.workingClientOrderId, 'mine')
+    }
+
+    const oco = { ...base, price: '2', stopPrice: '1', stopLimitPrice: '1' }
+    for (const name of ['orderOco', 'marginOrderOco', 'papiMarginOrderOco']) {
+        await binance[name](oco)
+        tagged(['listClientOrderId', 'limitClientOrderId', 'stopClientOrderId'])
+    }
 })
 
 test.serial('[REST] order lists get a default listClientOrderId', async t => {

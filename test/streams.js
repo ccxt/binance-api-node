@@ -106,7 +106,7 @@ const main = () => {
 
     // ===== Futures User Data Stream Tests =====
 
-    test('[STREAMS] Futures - create, keep-alive, and close stream', async t => {
+    test.serial('[STREAMS] Futures - create, keep-alive, and close stream', async t => {
         try {
             // Create listen key
             const streamData = await client.futuresGetDataStream()
@@ -147,7 +147,7 @@ const main = () => {
         }
     })
 
-    test('[STREAMS] Futures - keep-alive non-existent stream', async t => {
+    test.serial('[STREAMS] Futures - keep-alive non-existent stream', async t => {
         try {
             await client.futuresKeepDataStream({ listenKey: 'invalid_listen_key_12345' })
             // Some implementations may silently ignore invalid keys
@@ -158,7 +158,7 @@ const main = () => {
         }
     })
 
-    test('[STREAMS] Futures - close non-existent stream', async t => {
+    test.serial('[STREAMS] Futures - close non-existent stream', async t => {
         try {
             await client.futuresCloseDataStream({ listenKey: 'invalid_listen_key_12345' })
             // May succeed or fail depending on implementation
@@ -171,7 +171,7 @@ const main = () => {
 
     // ===== Delivery User Data Stream Tests =====
 
-    test('[STREAMS] Delivery - create, keep-alive, and close stream', async t => {
+    test.serial('[STREAMS] Delivery - create, keep-alive, and close stream', async t => {
         try {
             // Create listen key
             const streamData = await client.deliveryGetDataStream()
@@ -180,13 +180,31 @@ const main = () => {
 
             const { listenKey } = streamData
 
-            // Keep alive the listen key
-            await client.deliveryKeepDataStream({ listenKey })
-            t.pass('Keep-alive successful')
+            // The account has a single listen key per product, shared with every other
+            // run that uses the same demo credentials (other CI jobs, the websocket tests).
+            // One of them may close it between our calls, which Binance reports as -1125.
+            try {
+                await client.deliveryKeepDataStream({ listenKey })
+                t.pass('Keep-alive successful')
+            } catch (e) {
+                if (e.code === -1125) {
+                    t.pass('Listen key closed by a concurrent run')
+                } else {
+                    throw e
+                }
+            }
 
             // Close the listen key
-            await client.deliveryCloseDataStream({ listenKey })
-            t.pass('Close stream successful')
+            try {
+                await client.deliveryCloseDataStream({ listenKey })
+                t.pass('Close stream successful')
+            } catch (e) {
+                if (e.code === -1125) {
+                    t.pass('Listen key already closed or expired')
+                } else {
+                    throw e
+                }
+            }
         } catch (e) {
             if (notAvailable(e)) {
                 t.pass('Delivery user data stream not available on testnet')
@@ -196,7 +214,7 @@ const main = () => {
         }
     })
 
-    test('[STREAMS] Delivery - keep-alive non-existent stream', async t => {
+    test.serial('[STREAMS] Delivery - keep-alive non-existent stream', async t => {
         try {
             await client.deliveryKeepDataStream({ listenKey: 'invalid_listen_key_12345' })
             // Some implementations may silently ignore invalid keys
@@ -211,7 +229,7 @@ const main = () => {
     // NOTE: Spot getDataStream REST endpoint removed on 2026-02-20.
     // This test now only covers futures streams.
 
-    test('[STREAMS] Futures - create multiple streams', async t => {
+    test.serial('[STREAMS] Futures - create multiple streams', async t => {
         try {
             const futuresStream = await client.futuresGetDataStream()
             t.truthy(futuresStream.listenKey)
@@ -235,7 +253,7 @@ const main = () => {
 
     // ===== Error Handling Tests =====
 
-    test('[STREAMS] Futures - keep-alive with invalid listenKey', async t => {
+    test.serial('[STREAMS] Futures - keep-alive with invalid listenKey', async t => {
         try {
             await client.futuresKeepDataStream({ listenKey: 'invalid_listen_key_12345' })
             // Some implementations may silently accept invalid keys

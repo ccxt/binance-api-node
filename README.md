@@ -6951,7 +6951,7 @@ console.log(
 
 #### futuresBatchOrders
 
-Place multiple orders. `batchOrders` can be passed as a plain array of order objects (it is JSON-encoded for you, and numbers are converted to the strings Binance requires) or as an already stringified JSON list.
+Place multiple orders. `batchOrders` can be passed as a plain array of order objects (it is JSON-encoded for you, and numbers are converted to the strings Binance requires) or as an already stringified JSON list. Each order that has no `newClientOrderId` gets a generated one.
 
 ```js
 console.log(
