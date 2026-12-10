@@ -1,0 +1,40 @@
+# binance-api-node
+
+> Promise-based Node.js and browser client for the Binance API. One client object exposes about 520 REST methods (spot, margin, USDⓈ-M futures, COIN-M futures, portfolio margin, wallet, convert, mining) and 43 WebSocket streams under `client.ws`. Ships TypeScript declarations.
+
+Install with `npm install binance-api-node`, then:
+
+```js
+import Binance from 'binance-api-node' // CommonJS: require('binance-api-node').default
+
+const client = Binance({ apiKey: 'xxx', apiSecret: 'xxx' }) // both optional for public data
+const prices = await client.prices({ symbol: 'BTCUSDT' })
+```
+
+Key facts:
+
+- Every REST method returns a Promise and takes one optional payload object keyed by Binance's own parameter names.
+- Method prefixes select the product: none is spot, `futures*` is USDⓈ-M, `delivery*` is COIN-M, `margin*` is margin, `papi*` is the Portfolio Margin API, `portfolioMargin*` is Portfolio Margin Pro.
+- `testnet: true` targets Binance demo trading (spot, USDⓈ-M, COIN-M only).
+- Errors reject with `message`, `code` (Binance error code) and `url`.
+- Endpoints without a dedicated method are reachable through `client.privateRequest(method, path, payload)` and `client.publicRequest(method, path, payload)`.
+
+## Docs
+
+- [Full method reference](https://raw.githubusercontent.com/ccxt/binance-api-node/master/llms-full.txt): every REST and WebSocket method with HTTP verb, path, auth level and parameters, plus calling conventions and examples
+- [README](https://raw.githubusercontent.com/ccxt/binance-api-node/master/README.md): per-method examples, parameter tables and sample responses
+
+## Types
+
+- [index.d.ts](https://raw.githubusercontent.com/ccxt/binance-api-node/master/index.d.ts): entry point of the TypeScript declarations
+- [types/](https://github.com/ccxt/binance-api-node/tree/master/types): declarations per product family (`futures.d.ts`, `delivery.d.ts`, `margin.d.ts`, `papi.d.ts`, `websocket.d.ts`, ...)
+
+## Examples
+
+- [examples/](https://github.com/ccxt/binance-api-node/tree/master/examples): runnable scripts for prices, order book, order creation, proxy use and user-data streams
+
+## Optional
+
+- [CONTRIBUTING.md](https://raw.githubusercontent.com/ccxt/binance-api-node/master/CONTRIBUTING.md): development setup and scripts
+- [AGENTS.md](https://raw.githubusercontent.com/ccxt/binance-api-node/master/AGENTS.md): guidance for coding agents working on this repository
+- [Binance API documentation](https://developers.binance.com/docs/): the upstream reference for parameters and responses
