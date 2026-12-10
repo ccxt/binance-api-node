@@ -26,8 +26,62 @@ export interface GenericEndpoints extends BinanceRestClient {
     }>;
   }>;
   ping(): Promise<boolean>;
-  time(): Promise<{ serverTime: number }>;
-  exchangeInfo(): Promise<any>;
+  time(): Promise<number>;
+  exchangeInfo(payload?: { symbol?: string; symbols?: string[]; permissions?: string | string[]; showPermissionSets?: boolean; symbolStatus?: string }): Promise<{
+    timezone: string;
+    serverTime: number;
+    rateLimits: Array<{
+      rateLimitType: string;
+      interval: string;
+      intervalNum: number;
+      limit: number;
+      count?: number;
+    }>;
+    exchangeFilters: any[];
+    symbols: Array<{
+      symbol: string;
+      status: string;
+      baseAsset: string;
+      baseAssetPrecision: number;
+      quoteAsset: string;
+      quotePrecision: number;
+      quoteAssetPrecision: number;
+      baseCommissionPrecision: number;
+      quoteCommissionPrecision: number;
+      orderTypes: string[];
+      icebergAllowed: boolean;
+      ocoAllowed: boolean;
+      otoAllowed: boolean;
+      opoAllowed: boolean;
+      quoteOrderQtyMarketAllowed: boolean;
+      allowTrailingStop: boolean;
+      cancelReplaceAllowed: boolean;
+      amendAllowed: boolean;
+      pegInstructionsAllowed: boolean;
+      marketQuoteNotionalLimitAllowed: boolean;
+      limitQuoteNotionalLimitAllowed: boolean;
+      isSpotTradingAllowed: boolean;
+      isMarginTradingAllowed: boolean;
+      filters: Array<{
+        filterType: string;
+        minPrice?: string;
+        maxPrice?: string;
+        tickSize?: string;
+        minQty?: string;
+        maxQty?: string;
+        stepSize?: string;
+        limit?: number;
+      }>;
+      permissions: string[];
+      permissionSets: string[][];
+      defaultSelfTradePreventionMode: string;
+      allowedSelfTradePreventionModes: string[];
+    }>;
+    sors?: Array<{
+      baseAsset: string;
+      symbols: string[];
+    }>;
+  }>;
   privateRequest(method: string, url: string, payload: any): Promise<any>;
   publicRequest(method: string, url: string, payload: any): Promise<any>;
 } 

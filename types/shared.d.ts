@@ -54,3 +54,15 @@ export enum HttpMethod {
 }
 
 export type booleanString = 'true' | 'false' 
+
+/**
+ * Responses are parsed with `json-bigint`: integers with more than 15 digits
+ * (for example `algoId`) are returned as BigNumber objects instead of numbers.
+ * Use `String(value)` / `value.toString()` to print or compare them; they can be
+ * passed back as request parameters unchanged.
+ */
+export interface BigNumberLike {
+  toString(): string;
+  toNumber(): number;
+  toFixed(decimalPlaces?: number): string;
+}

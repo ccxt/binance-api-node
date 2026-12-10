@@ -586,17 +586,17 @@ const main = () => {
             if (Array.isArray(adlRisk)) {
                 if (adlRisk.length > 0) {
                     const [risk] = adlRisk
-                    checkFields(t, risk, ['symbol', 'adlLevel'])
+                    checkFields(t, risk, ['symbol', 'adlRisk', 'updateTime'])
                     t.is(risk.symbol, 'BTCUSDT')
-                    t.true(typeof risk.adlLevel === 'number')
-                    t.true(risk.adlLevel >= 0 && risk.adlLevel <= 5, 'ADL level should be 0-5')
+                    t.is(typeof risk.adlRisk, 'string')
                 } else {
                     t.pass('No ADL risk data (no positions on testnet)')
                 }
             } else {
-                checkFields(t, adlRisk, ['symbol', 'adlLevel'])
+                // The API reports the risk as a label (e.g. LOW, MEDIUM, HIGH)
+                checkFields(t, adlRisk, ['symbol', 'adlRisk', 'updateTime'])
                 t.is(adlRisk.symbol, 'BTCUSDT')
-                t.true(typeof adlRisk.adlLevel === 'number')
+                t.is(typeof adlRisk.adlRisk, 'string')
             }
         } catch (e) {
             // Testnet may not support ADL risk for all symbols or have no positions
@@ -619,9 +619,8 @@ const main = () => {
         // Should return array for all symbols
         if (adlRisks.length > 0) {
             const [risk] = adlRisks
-            checkFields(t, risk, ['symbol', 'adlLevel'])
-            t.true(typeof risk.adlLevel === 'number')
-            t.true(risk.adlLevel >= 0 && risk.adlLevel <= 5, 'ADL level should be 0-5')
+            checkFields(t, risk, ['symbol', 'adlRisk', 'updateTime'])
+            t.is(typeof risk.adlRisk, 'string')
         } else {
             // Empty array is acceptable on testnet with no positions
             t.pass('No ADL risk data (no positions on testnet)')

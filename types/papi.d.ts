@@ -1,3 +1,4 @@
+import { BigNumberLike } from './shared';
 import { BinanceRestClient, OrderSide, OrderStatus, OrderType, TimeInForce } from './base';
 
 export interface PAPIEndpoints extends BinanceRestClient {
@@ -395,4 +396,1297 @@ export interface PAPIEndpoints extends BinanceRestClient {
     type: OrderType;
     side: OrderSide;
   }>;
-} 
+
+  papiUmAccount(payload?: { recvWindow?: number | string; }): Promise<{
+    assets: Array<{
+      asset: string;
+      crossWalletBalance: string;
+      crossUnPnl: string;
+      maintMargin: string;
+      initialMargin: string;
+      positionInitialMargin: string;
+      openOrderInitialMargin: string;
+      updateTime: number;
+    }>;
+    positions: Array<{
+      symbol: string;
+      initialMargin: string;
+      maintMargin: string;
+      unrealizedProfit: string;
+      positionInitialMargin: string;
+      openOrderInitialMargin: string;
+      leverage: string;
+      entryPrice: string;
+      maxNotional: string;
+      bidNotional: string;
+      askNotional: string;
+      positionSide: string;
+      positionAmt: string;
+      updateTime: number;
+    }>;
+  }>;
+  papiUmAccountV2(payload?: { recvWindow?: number | string; }): Promise<{
+    assets: Array<{
+      asset: string;
+      crossWalletBalance: string;
+      crossUnPnl: string;
+      maintMargin: string;
+      initialMargin: string;
+      positionInitialMargin: string;
+      openOrderInitialMargin: string;
+      updateTime: number;
+    }>;
+    positions: Array<{
+      symbol: string;
+      initialMargin: string;
+      maintMargin: string;
+      unrealizedProfit: string;
+      positionSide: string;
+      positionAmt: string;
+      updateTime: number;
+      notional: string;
+    }>;
+  }>;
+  papiCmAccount(payload?: { recvWindow?: number | string; }): Promise<{
+    assets: Array<{
+      asset: string;
+      crossWalletBalance: string;
+      crossUnPnl: string;
+      maintMargin: string;
+      initialMargin: string;
+      positionInitialMargin: string;
+      openOrderInitialMargin: string;
+      updateTime: number;
+    }>;
+    positions: Array<{
+      symbol: string;
+      positionAmt: string;
+      initialMargin: string;
+      maintMargin: string;
+      unrealizedProfit: string;
+      positionInitialMargin: string;
+      openOrderInitialMargin: string;
+      leverage: string;
+      positionSide: string;
+      entryPrice: string;
+      maxQty: string;
+      updateTime: number;
+    }>;
+  }>;
+  papiUmPositionRisk(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<Array<{
+    entryPrice: string;
+    leverage: string;
+    markPrice: string;
+    maxNotionalValue: string;
+    positionAmt: string;
+    notional: string;
+    symbol: string;
+    unRealizedProfit: string;
+    liquidationPrice: string;
+    positionSide: string;
+    updateTime: number;
+  }>>;
+  papiCmPositionRisk(payload?: { marginAsset?: string; pair?: string; recvWindow?: number | string; }): Promise<Array<{
+    symbol: string;
+    positionAmt: string;
+    entryPrice: string;
+    markPrice: string;
+    unRealizedProfit: string;
+    liquidationPrice: string;
+    leverage: string;
+    positionSide: string;
+    updateTime: number;
+    maxQty: string;
+    notionalValue: string;
+  }>>;
+  papiUmAccountConfig(payload?: { recvWindow?: number | string; }): Promise<{
+    feeTier: number;
+    canTrade: boolean;
+    canDeposit: boolean;
+    canWithdraw: boolean;
+    dualSidePosition: boolean;
+    updateTime: number;
+    multiAssetsMargin: boolean;
+    tradeGroupId: number;
+  }>;
+  papiUmSymbolConfig(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<Array<{
+    symbol: string;
+    marginType: string;
+    isAutoAddMargin: string;
+    leverage: number;
+    maxNotionalValue: string;
+  }>>;
+  papiUmLeverage(payload: { symbol: string; leverage: number | string; recvWindow?: number | string; }): Promise<{
+    leverage: number;
+    maxNotionalValue: string;
+    symbol: string;
+  }>;
+  papiCmLeverage(payload: { symbol: string; leverage: number | string; recvWindow?: number | string; }): Promise<{
+    leverage: number;
+    maxQty: string;
+    symbol: string;
+  }>;
+  papiUmLeverageBracket(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<Array<{
+    symbol: string;
+    notionalCoef: string;
+    brackets: Array<{
+      bracket: number;
+      initialLeverage: number;
+      notionalCap: number;
+      notionalFloor: number;
+      maintMarginRatio: number;
+      cum: number;
+    }>;
+  }>>;
+  papiCmLeverageBracket(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<Array<{
+    symbol: string;
+    brackets: Array<{
+      bracket: number;
+      initialLeverage: number;
+      qtyCap: number;
+      qtyFloor: number;
+      maintMarginRatio: number;
+      cum: number;
+    }>;
+  }>>;
+  papiUmPositionMode(payload?: { recvWindow?: number | string; }): Promise<{
+    dualSidePosition: boolean;
+  }>;
+  papiUmPositionModeChange(payload: { dualSidePosition: string; recvWindow?: number | string; }): Promise<{
+    code: number;
+    msg: string;
+  }>;
+  papiCmPositionMode(payload?: { recvWindow?: number | string; }): Promise<{
+    dualSidePosition: boolean;
+  }>;
+  papiCmPositionModeChange(payload: { dualSidePosition: string; recvWindow?: number | string; }): Promise<{
+    code: number;
+    msg: string;
+  }>;
+  papiUmCommissionRate(payload: { symbol: string; recvWindow?: number | string; }): Promise<{
+    symbol: string;
+    makerCommissionRate: string;
+    takerCommissionRate: string;
+  }>;
+  papiCmCommissionRate(payload: { symbol: string; recvWindow?: number | string; }): Promise<{
+    symbol: string;
+    makerCommissionRate: string;
+    takerCommissionRate: string;
+  }>;
+  papiUmIncome(payload?: { symbol?: string; incomeType?: string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
+    symbol: string;
+    incomeType: string;
+    income: string;
+    asset: string;
+    info: string;
+    time: number;
+    tranId: string;
+    tradeId: string;
+  }>>;
+  papiCmIncome(payload?: { symbol?: string; incomeType?: string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
+    symbol: string;
+    incomeType: string;
+    income: string;
+    asset: string;
+    info: string;
+    time: number;
+    tranId: string;
+    tradeId: string;
+  }>>;
+  papiUmApiTradingStatus(payload?: { symbol?: string; recvWindow?: number | string; }): Promise<{
+    indicators: {
+      BTCUSDT: Array<{
+        isLocked: boolean;
+        plannedRecoverTime: number;
+        indicator: string;
+        value: number;
+        triggerValue: number;
+      }>;
+      ACCOUNT: Array<{
+        indicator: string;
+        value: number;
+        triggerValue: number;
+        plannedRecoverTime: number;
+        isLocked: boolean;
+      }>;
+    };
+    updateTime: number;
+  }>;
+  papiOrderRateLimit(payload?: { recvWindow?: number | string; }): Promise<Array<{
+    rateLimitType: string;
+    interval: string;
+    intervalNum: number;
+    limit: number;
+  }>>;
+  papiUmAlgoOrder(payload: { algoType?: string; symbol: string; side: string; type: string; positionSide?: string; timeInForce?: string; quantity?: number | string; price?: number | string; triggerPrice?: number | string; workingType?: string; priceMatch?: string; closePosition?: string; priceProtect?: string; reduceOnly?: string; activatePrice?: number | string; callbackRate?: number | string; clientAlgoId?: string; newOrderRespType?: string; selfTradePreventionMode?: string; goodTillDate?: number | string; recvWindow?: number | string; }): Promise<{
+    algoId: number | string | BigNumberLike;
+    clientAlgoId: string;
+    algoType: string;
+    orderType: string;
+    symbol: string;
+    side: string;
+    positionSide: string;
+    timeInForce: string;
+    quantity: string;
+    algoStatus: string;
+    triggerPrice: string;
+    price: string;
+    selfTradePreventionMode: string;
+    workingType: string;
+    priceMatch: string;
+    closePosition: boolean;
+    priceProtect: boolean;
+    reduceOnly: boolean;
+    activatePrice: string;
+    callbackRate: string;
+    createTime: number;
+    updateTime: number;
+    triggerTime: number;
+    goodTillDate: number;
+  }>;
+  papiCmAlgoOrder(payload: { algoType?: string; symbol: string; side: string; type: string; positionSide?: string; timeInForce?: string; quantity?: number | string; price?: number | string; triggerPrice?: number | string; workingType?: string; priceMatch?: string; closePosition?: string; priceProtect?: string; reduceOnly?: string; activatePrice?: number | string; callbackRate?: number | string; clientAlgoId?: string; newOrderRespType?: string; selfTradePreventionMode?: string; recvWindow?: number | string; }): Promise<{
+    algoId: number | string | BigNumberLike;
+    clientAlgoId: string;
+    algoType: string;
+    orderType: string;
+    symbol: string;
+    side: string;
+    positionSide: string;
+    timeInForce: string;
+    quantity: string;
+    algoStatus: string;
+    triggerPrice: string;
+    price: string;
+    selfTradePreventionMode: string;
+    workingType: string;
+    priceMatch: string;
+    closePosition: boolean;
+    priceProtect: boolean;
+    reduceOnly: boolean;
+    activatePrice: string;
+    callbackRate: string;
+    createTime: number;
+    updateTime: number;
+    triggerTime: number;
+    goodTillDate: number;
+  }>;
+  papiUmCancelAlgoOrder(payload?: { algoId?: number | string | BigNumberLike; clientAlgoId?: string; recvWindow?: number | string; }): Promise<{
+    complete: boolean;
+  }>;
+  papiCmCancelAlgoOrder(payload?: { algoId?: number | string | BigNumberLike; clientAlgoId?: string; recvWindow?: number | string; }): Promise<{
+    complete: boolean;
+  }>;
+  papiUmCancelAllAlgoOpenOrders(payload: { symbol: string; recvWindow?: number | string; }): Promise<{
+    code: number;
+    msg: string;
+  }>;
+  papiCmCancelAllAlgoOpenOrders(payload: { symbol: string; recvWindow?: number | string; }): Promise<{
+    code: number;
+    msg: string;
+  }>;
+  papiUmGetAlgoOrder(payload?: { algoId?: number | string | BigNumberLike; clientAlgoId?: string; recvWindow?: number | string; }): Promise<{
+    algoId: number | string | BigNumberLike;
+    clientAlgoId: string;
+    algoType: string;
+    orderType: string;
+    symbol: string;
+    side: string;
+    positionSide: string;
+    timeInForce: string;
+    quantity: string;
+    algoStatus: string;
+    actualOrderId: string;
+    actualPrice: string;
+    triggerPrice: string;
+    price: string;
+    selfTradePreventionMode: string;
+    workingType: string;
+    priceMatch: string;
+    closePosition: boolean;
+    priceProtect: boolean;
+    reduceOnly: boolean;
+    createTime: number;
+    updateTime: number;
+    triggerTime: number;
+    goodTillDate: number;
+  }>;
+  papiCmGetAlgoOrder(payload?: { algoId?: number | string | BigNumberLike; clientAlgoId?: string; recvWindow?: number | string; }): Promise<{
+    algoId: number | string | BigNumberLike;
+    clientAlgoId: string;
+    algoType: string;
+    orderType: string;
+    symbol: string;
+    side: string;
+    positionSide: string;
+    timeInForce: string;
+    quantity: string;
+    algoStatus: string;
+    actualOrderId: string;
+    actualPrice: string;
+    triggerPrice: string;
+    price: string;
+    selfTradePreventionMode: string;
+    workingType: string;
+    priceMatch: string;
+    closePosition: boolean;
+    priceProtect: boolean;
+    reduceOnly: boolean;
+    createTime: number;
+    updateTime: number;
+    triggerTime: number;
+    goodTillDate: number;
+  }>;
+  papiUmGetOpenAlgoOrders(payload?: { algoType?: string; symbol?: string; algoId?: number | string | BigNumberLike; recvWindow?: number | string; }): Promise<Array<{
+    algoId: number | string | BigNumberLike;
+    clientAlgoId: string;
+    algoType: string;
+    orderType: string;
+    symbol: string;
+    side: string;
+    positionSide: string;
+    timeInForce: string;
+    quantity: string;
+    algoStatus: string;
+    triggerPrice: string;
+    price: string;
+    selfTradePreventionMode: string;
+    workingType: string;
+    priceMatch: string;
+    closePosition: boolean;
+    priceProtect: boolean;
+    reduceOnly: boolean;
+    createTime: number;
+    updateTime: number;
+    triggerTime: number;
+    goodTillDate: number;
+  }>>;
+  papiCmGetOpenAlgoOrders(payload?: { algoType?: string; symbol?: string; algoId?: number | string | BigNumberLike; recvWindow?: number | string; }): Promise<Array<{
+    algoId: number | string | BigNumberLike;
+    clientAlgoId: string;
+    algoType: string;
+    orderType: string;
+    symbol: string;
+    side: string;
+    positionSide: string;
+    timeInForce: string;
+    quantity: string;
+    algoStatus: string;
+    triggerPrice: string;
+    price: string;
+    selfTradePreventionMode: string;
+    workingType: string;
+    priceMatch: string;
+    closePosition: boolean;
+    priceProtect: boolean;
+    reduceOnly: boolean;
+    createTime: number;
+    updateTime: number;
+    triggerTime: number;
+    goodTillDate: number;
+  }>>;
+  papiUmGetAllAlgoOrders(payload: { symbol: string; algoId?: number | string | BigNumberLike; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
+    algoId: number | string | BigNumberLike;
+    clientAlgoId: string;
+    algoType: string;
+    orderType: string;
+    symbol: string;
+    side: string;
+    positionSide: string;
+    timeInForce: string;
+    quantity: string;
+    algoStatus: string;
+    actualOrderId: string;
+    actualPrice: string;
+    triggerPrice: string;
+    price: string;
+    selfTradePreventionMode: string;
+    workingType: string;
+    priceMatch: string;
+    closePosition: boolean;
+    priceProtect: boolean;
+    reduceOnly: boolean;
+    createTime: number;
+    updateTime: number;
+    triggerTime: number;
+    goodTillDate: number;
+  }>>;
+  papiCmGetAllAlgoOrders(payload: { symbol: string; algoId?: number | string | BigNumberLike; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
+    algoId: number | string | BigNumberLike;
+    clientAlgoId: string;
+    algoType: string;
+    orderType: string;
+    symbol: string;
+    side: string;
+    positionSide: string;
+    timeInForce: string;
+    quantity: string;
+    algoStatus: string;
+    actualOrderId: string;
+    actualPrice: string;
+    triggerPrice: string;
+    price: string;
+    selfTradePreventionMode: string;
+    workingType: string;
+    priceMatch: string;
+    closePosition: boolean;
+    priceProtect: boolean;
+    reduceOnly: boolean;
+    createTime: number;
+    updateTime: number;
+    triggerTime: number;
+    goodTillDate: number;
+  }>>;
+  papiUmStockContract(payload?: { recvWindow?: number | string; }): Promise<{
+    code: number;
+    msg: string;
+  }>;
+  papiMarginMaxBorrow(payload: { asset: string; recvWindow?: number | string; }): Promise<{
+    amount: string;
+    borrowLimit: string;
+  }>;
+  papiMarginMaxWithdraw(payload: { asset: string; recvWindow?: number | string; }): Promise<{
+    amount: string;
+  }>;
+  papiMarginLoanHistory(payload: { asset: string; txId?: number | string; startTime?: number | string; endTime?: number | string; current?: number | string; size?: number | string; archived?: string; recvWindow?: number | string; }): Promise<{
+    rows: Array<{
+      txId: number;
+      asset: string;
+      principal: string;
+      timestamp: number;
+      status: string;
+    }>;
+    total: number;
+  }>;
+  papiMarginRepayHistory(payload: { asset: string; txId?: number | string; startTime?: number | string; endTime?: number | string; current?: number | string; size?: number | string; archived?: string; recvWindow?: number | string; }): Promise<{
+    rows: Array<{
+      amount: string;
+      asset: string;
+      interest: string;
+      principal: string;
+      status: string;
+      timestamp: number;
+      txId: number;
+    }>;
+    total: number;
+  }>;
+  papiMarginInterestHistory(payload?: { asset?: string; startTime?: number | string; endTime?: number | string; current?: number | string; size?: number | string; archived?: string; recvWindow?: number | string; }): Promise<{
+    rows: Array<{
+      txId: number;
+      interestAccuredTime: number;
+      asset: string;
+      rawAsset: string;
+      principal: string;
+      interest: string;
+      interestRate: string;
+      type: string;
+    }>;
+    total: number;
+  }>;
+  papiNegativeBalanceInterestHistory(payload?: { asset?: string; startTime?: number | string; endTime?: number | string; size?: number | string; recvWindow?: number | string; }): Promise<Array<{
+    asset: string;
+    interest: string;
+    interestAccuredTime: number;
+    interestRate: string;
+    principal: string;
+  }>>;
+  papiNegativeBalanceExchangeRecord(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<{
+    total: number;
+    rows: Array<{
+      startTime: number;
+      endTime: number;
+      details: Array<{
+        asset: string;
+        negativeBalance: number;
+        negativeMaxThreshold: number;
+      }>;
+    }>;
+  }>;
+  papiRepayFuturesNegativeBalance(payload?: { recvWindow?: number | string; }): Promise<{
+    msg: string;
+  }>;
+  papiGetAutoRepayFutures(payload?: { recvWindow?: number | string; }): Promise<{
+    autoRepay: boolean;
+  }>;
+  papiSetAutoRepayFutures(payload: { autoRepay: string; recvWindow?: number | string; }): Promise<{
+    msg: string;
+  }>;
+  papiBnbTransfer(payload: { amount: number | string; transferSide: string; recvWindow?: number | string; }): Promise<{
+    tranId: number;
+  }>;
+  papiAutoCollection(payload?: { recvWindow?: number | string; }): Promise<{
+    msg: string;
+  }>;
+  papiAssetCollection(payload: { asset: string; amount?: number | string; futureType?: string; recvWindow?: number | string; }): Promise<{
+    msg: string;
+  }>;
+  papiUmOrderHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<{
+    avgCostTimestampOfLast30d: number;
+    downloadId: string;
+  }>;
+  papiUmOrderHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<{
+    downloadId: string;
+    status: string;
+    url: string;
+    s3Link: string;
+    notified: boolean;
+    expirationTimestamp: number;
+    isExpired: string;
+  }>;
+  papiUmTradeHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<{
+    avgCostTimestampOfLast30d: number;
+    downloadId: string;
+  }>;
+  papiUmTradeHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<{
+    downloadId: string;
+    status: string;
+    url: string;
+    s3Link: string;
+    notified: boolean;
+    expirationTimestamp: number;
+    isExpired: string;
+  }>;
+  papiUmIncomeHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<{
+    avgCostTimestampOfLast30d: number;
+    downloadId: string;
+  }>;
+  papiUmIncomeHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<{
+    downloadId: string;
+    status: string;
+    url: string;
+    s3Link: string;
+    notified: boolean;
+    expirationTimestamp: number;
+    isExpired: string;
+  }>;
+  papiCmOrderHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<{
+    avgCostTimestampOfLast30d: number;
+    downloadId: string;
+  }>;
+  papiCmOrderHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<{
+    downloadId: string;
+    status: string;
+    url: string;
+    s3Link: string;
+    notified: boolean;
+    expirationTimestamp: number;
+    isExpired: string;
+  }>;
+  papiCmTradeHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<{
+    avgCostTimestampOfLast30d: number;
+    downloadId: string;
+  }>;
+  papiCmTradeHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<{
+    downloadId: string;
+    status: string;
+    url: string;
+    s3Link: string;
+    notified: boolean;
+    expirationTimestamp: number;
+    isExpired: string;
+  }>;
+  papiCmIncomeHistoryDownloadId(payload: { startTime: number | string; endTime: number | string; recvWindow?: number | string; }): Promise<{
+    avgCostTimestampOfLast30d: number;
+    downloadId: string;
+  }>;
+  papiCmIncomeHistoryDownloadLink(payload: { downloadId: string; recvWindow?: number | string; }): Promise<{
+    downloadId: string;
+    status: string;
+    url: string;
+    s3Link: string;
+    notified: boolean;
+    expirationTimestamp: number;
+    isExpired: string;
+  }>;
+  papiGetDataStream(): Promise<{
+    listenKey: string;
+  }>;
+  papiKeepDataStream(): Promise<any>;
+  papiCloseDataStream(): Promise<any>;
+  papiAccount(payload?: any): Promise<{
+    uniMMR: string;
+    accountEquity: string;
+    actualEquity: string;
+    accountInitialMargin: string;
+    accountMaintMargin: string;
+    accountStatus: string;
+    virtualMaxWithdrawAmount: string;
+    totalAvailableBalance: string;
+    totalMarginOpenLoss: string;
+    updateTime: number;
+  }>;
+  papiBalance(payload?: any): Promise<Array<{
+    asset: string;
+    totalWalletBalance: string;
+    crossMarginAsset: string;
+    crossMarginBorrowed: string;
+    crossMarginFree: string;
+    crossMarginInterest: string;
+    crossMarginLocked: string;
+    umWalletBalance: string;
+    umUnrealizedPNL: string;
+    cmWalletBalance: string;
+    cmUnrealizedPNL: string;
+    updateTime: number;
+    negativeBalance: string;
+  }> | {
+    asset: string;
+    totalWalletBalance: string;
+    crossMarginBorrowed: string;
+    crossMarginFree: string;
+    crossMarginInterest: string;
+    crossMarginLocked: string;
+    umWalletBalance: string;
+    umUnrealizedPNL: string;
+    cmWalletBalance: string;
+    cmUnrealizedPNL: string;
+    updateTime: number;
+    negativeBalance: string;
+  }>;
+  papiMarginCancelOrderList(payload?: any): Promise<{
+    orderListId: number;
+    contingencyType: string;
+    listStatusType: string;
+    listOrderStatus: string;
+    listClientOrderId: string;
+    transactionTime: number;
+    symbol: string;
+    orders: Array<{
+      symbol: string;
+      orderId: number;
+      clientOrderId: string;
+    }>;
+    orderReports: Array<{
+      symbol: string;
+      origClientOrderId: string;
+      orderId: number;
+      orderListId: number;
+      clientOrderId: string;
+      price: string;
+      origQty: string;
+      executedQty: string;
+      cummulativeQuoteQty: string;
+      status: string;
+      timeInForce: string;
+      type: string;
+      side: string;
+      stopPrice: string;
+    }>;
+  }>;
+  papiMarginCancelAllOpenOrders(payload?: any): Promise<Array<{
+    symbol: string;
+    origClientOrderId: string;
+    orderId: number;
+    orderListId: number;
+    clientOrderId: string;
+    price: string;
+    origQty: string;
+    executedQty: string;
+    cummulativeQuoteQty: string;
+    status: string;
+    timeInForce: string;
+    type: string;
+    side: string;
+    contingencyType: string;
+    listStatusType: string;
+    listOrderStatus: string;
+    listClientOrderId: string;
+    transactionTime: number;
+    orders: Array<{
+      symbol: string;
+      orderId: number;
+      clientOrderId: string;
+    }>;
+    orderReports: Array<{
+      symbol: string;
+      origClientOrderId: string;
+      orderId: number;
+      orderListId: number;
+      clientOrderId: string;
+      price: string;
+      origQty: string;
+      executedQty: string;
+      cummulativeQuoteQty: string;
+      status: string;
+      timeInForce: string;
+      type: string;
+      side: string;
+      stopPrice: string;
+      icebergQty: string;
+    }>;
+  }>>;
+  papiUmUpdateOrder(payload?: any): Promise<{
+    orderId: number;
+    symbol: string;
+    status: string;
+    clientOrderId: string;
+    modifyId: number;
+    price: string;
+    origQty: string;
+    executedQty: string;
+    cumQty: string;
+    timeInForce: string;
+    type: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    origType: string;
+    selfTradePreventionMode: string;
+    goodTillDate: number;
+    updateTime: number;
+    priceMatch: string;
+  }>;
+  papiCmUpdateOrder(payload?: any): Promise<{
+    orderId: number;
+    symbol: string;
+    pair: string;
+    status: string;
+    clientOrderId: string;
+    modifyId: number;
+    price: string;
+    origQty: string;
+    executedQty: string;
+    cumQty: string;
+    timeInForce: string;
+    type: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    origType: string;
+    updateTime: number;
+  }>;
+  papiUmGetOrder(payload?: any): Promise<{
+    avgPrice: string;
+    clientOrderId: string;
+    cumQuote: string;
+    executedQty: string;
+    orderId: number;
+    origQty: string;
+    origType: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    status: string;
+    symbol: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+    selfTradePreventionMode: string;
+    goodTillDate: number;
+    priceMatch: string;
+  }>;
+  papiUmGetAllOrders(payload?: any): Promise<Array<{
+    avgPrice: string;
+    clientOrderId: string;
+    cumQuote: string;
+    executedQty: string;
+    orderId: number;
+    origQty: string;
+    origType: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    status: string;
+    symbol: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+    selfTradePreventionMode: string;
+    goodTillDate: number;
+    priceMatch: string;
+  }>>;
+  papiUmGetOpenOrder(payload?: any): Promise<{
+    avgPrice: string;
+    clientOrderId: string;
+    cumQuote: string;
+    executedQty: string;
+    orderId: number;
+    origQty: string;
+    origType: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    status: string;
+    symbol: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+    selfTradePreventionMode: string;
+    goodTillDate: number;
+    priceMatch: string;
+  }>;
+  papiUmGetOpenOrders(payload?: any): Promise<Array<{
+    avgPrice: string;
+    clientOrderId: string;
+    cumQuote: string;
+    executedQty: string;
+    orderId: number;
+    origQty: string;
+    origType: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    status: string;
+    symbol: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+    selfTradePreventionMode: string;
+    goodTillDate: number;
+    priceMatch: string;
+  }>>;
+  papiUmGetConditionalAllOrders(payload?: any): Promise<any>;
+  papiUmGetConditionalOpenOrders(payload?: any): Promise<any>;
+  papiUmGetConditionalOpenOrder(payload?: any): Promise<any>;
+  papiUmGetConditionalOrderHistory(payload?: any): Promise<any>;
+  papiCmGetOrder(payload?: any): Promise<{
+    avgPrice: string;
+    clientOrderId: string;
+    cumBase: string;
+    executedQty: string;
+    orderId: number;
+    origQty: string;
+    origType: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    status: string;
+    symbol: string;
+    pair: string;
+    positionSide: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+  }>;
+  papiCmGetAllOrders(payload?: any): Promise<Array<{
+    avgPrice: string;
+    clientOrderId: string;
+    cumBase: string;
+    executedQty: string;
+    orderId: number;
+    origQty: string;
+    origType: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    status: string;
+    symbol: string;
+    pair: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+  }>>;
+  papiCmGetOpenOrder(payload?: any): Promise<Array<{
+    avgPrice: string;
+    clientOrderId: string;
+    cumBase: string;
+    executedQty: string;
+    orderId: number;
+    origQty: string;
+    origType: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    status: string;
+    symbol: string;
+    pair: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+  }>>;
+  papiCmGetOpenOrders(payload?: any): Promise<Array<{
+    avgPrice: string;
+    clientOrderId: string;
+    cumBase: string;
+    executedQty: string;
+    orderId: number;
+    origQty: string;
+    origType: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    status: string;
+    symbol: string;
+    pair: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+  }>>;
+  papiCmGetConditionalOpenOrders(payload?: any): Promise<Array<{
+    newClientStrategyId: string;
+    strategyId: number;
+    strategyStatus: string;
+    strategyType: string;
+    origQty: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    stopPrice: string;
+    symbol: string;
+    bookTime: number;
+    updateTime: number;
+    timeInForce: string;
+    activatePrice: string;
+    priceRate: string;
+  }>>;
+  papiCmGetConditionalOpenOrder(payload?: any): Promise<{
+    newClientStrategyId: string;
+    strategyId: number;
+    strategyStatus: string;
+    strategyType: string;
+    origQty: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    stopPrice: string;
+    symbol: string;
+    bookTime: number;
+    updateTime: number;
+    timeInForce: string;
+    activatePrice: string;
+    priceRate: string;
+  }>;
+  papiCmGetConditionalAllOrders(payload?: any): Promise<Array<{
+    newClientStrategyId: string;
+    strategyId: number;
+    strategyStatus: string;
+    strategyType: string;
+    origQty: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    stopPrice: string;
+    symbol: string;
+    orderId: number;
+    status: string;
+    bookTime: number;
+    updateTime: number;
+    triggerTime: number;
+    timeInForce: string;
+    type: string;
+    activatePrice: string;
+    priceRate: string;
+  }>>;
+  papiCmGetConditionalOrderHistory(payload?: any): Promise<{
+    newClientStrategyId: string;
+    strategyId: number;
+    strategyStatus: string;
+    strategyType: string;
+    origQty: string;
+    price: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    stopPrice: string;
+    symbol: string;
+    orderId: number;
+    status: string;
+    bookTime: number;
+    updateTime: number;
+    triggerTime: number;
+    timeInForce: string;
+    type: string;
+    activatePrice: string;
+    priceRate: string;
+    workingType: string;
+    priceProtect: boolean;
+    priceMatch: string;
+  }>;
+  papiUmGetForceOrders(payload?: any): Promise<Array<{
+    orderId: number;
+    symbol: string;
+    status: string;
+    clientOrderId: string;
+    price: string;
+    avgPrice: string;
+    origQty: string;
+    executedQty: string;
+    cumQuote: string;
+    timeInForce: string;
+    type: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    origType: string;
+    time: number;
+    updateTime: number;
+  }>>;
+  papiCmGetForceOrders(payload?: any): Promise<Array<{
+    orderId: number;
+    symbol: string;
+    pair: string;
+    status: string;
+    clientOrderId: string;
+    price: string;
+    avgPrice: string;
+    origQty: string;
+    executedQty: string;
+    cumBase: string;
+    timeInForce: string;
+    type: string;
+    reduceOnly: boolean;
+    side: string;
+    positionSide: string;
+    origType: string;
+    time: number;
+    updateTime: number;
+  }>>;
+  papiUmGetOrderAmendment(payload?: any): Promise<Array<{
+    amendmentId: number;
+    symbol: string;
+    pair: string;
+    orderId: number;
+    clientOrderId: string;
+    time: number;
+    amendment: {
+      price: {
+        before: string;
+        after: string;
+      };
+      origQty: {
+        before: string;
+        after: string;
+      };
+      count: number;
+      modifyId: number;
+    };
+    priceMatch: string;
+  }>>;
+  papiCmGetOrderAmendment(payload?: any): Promise<Array<{
+    amendmentId: number;
+    symbol: string;
+    pair: string;
+    orderId: number;
+    clientOrderId: string;
+    time: number;
+    amendment: {
+      price: {
+        before: string;
+        after: string;
+      };
+      origQty: {
+        before: string;
+        after: string;
+      };
+      count: number;
+      modifyId: number;
+    };
+  }>>;
+  papiMarginGetForceOrders(payload?: any): Promise<{
+    rows: Array<{
+      avgPrice: string;
+      executedQty: string;
+      orderId: number;
+      price: string;
+      qty: string;
+      side: string;
+      symbol: string;
+      timeInForce: string;
+      updatedTime: number;
+    }>;
+    total: number;
+  }>;
+  papiUmGetUserTrades(payload?: any): Promise<Array<{
+    symbol: string;
+    id: number;
+    orderId: number;
+    side: string;
+    price: string;
+    qty: string;
+    realizedPnl: string;
+    quoteQty: string;
+    commission: string;
+    commissionAsset: string;
+    time: number;
+    buyer: boolean;
+    maker: boolean;
+    positionSide: string;
+  }>>;
+  papiCmGetUserTrades(payload?: any): Promise<Array<{
+    symbol: string;
+    id: number;
+    orderId: number;
+    pair: string;
+    side: string;
+    price: string;
+    qty: string;
+    realizedPnl: string;
+    marginAsset: string;
+    baseQty: string;
+    commission: string;
+    commissionAsset: string;
+    time: number;
+    positionSide: string;
+    buyer: boolean;
+    maker: boolean;
+  }>>;
+  papiUmGetAdlQuantile(payload?: any): Promise<Array<{
+    symbol: string;
+    adlQuantile: {
+      LONG: number;
+      SHORT: number;
+      BOTH: number;
+    };
+  }>>;
+  papiCmGetAdlQuantile(payload?: any): Promise<Array<{
+    symbol: string;
+    adlQuantile: {
+      LONG: number;
+      SHORT: number;
+      HEDGE: number;
+      BOTH: number;
+    };
+  }>>;
+  papiUmFeeBurn(payload?: any): Promise<{
+    code: number;
+    msg: string;
+  }>;
+  papiUmGetFeeBurn(payload?: any): Promise<{
+    feeBurn: boolean;
+  }>;
+  papiMarginGetOrder(payload?: any): Promise<{
+    clientOrderId: string;
+    cummulativeQuoteQty: string;
+    executedQty: string;
+    icebergQty: string;
+    isWorking: boolean;
+    orderId: number;
+    origQty: string;
+    price: string;
+    side: string;
+    status: string;
+    stopPrice: string;
+    symbol: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+    accountId: number;
+    selfTradePreventionMode: string;
+    preventedMatchId: string;
+    preventedQuantity: string;
+  }>;
+  papiMarginGetOpenOrders(payload?: any): Promise<Array<{
+    clientOrderId: string;
+    cummulativeQuoteQty: string;
+    executedQty: string;
+    icebergQty: string;
+    isWorking: boolean;
+    orderId: number;
+    origQty: string;
+    price: string;
+    side: string;
+    status: string;
+    stopPrice: string;
+    symbol: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+    accountId: number;
+    selfTradePreventionMode: string;
+    preventedMatchId: string;
+    preventedQuantity: string;
+  }>>;
+  papiMarginGetAllOrders(payload?: any): Promise<Array<{
+    clientOrderId: string;
+    cummulativeQuoteQty: string;
+    executedQty: string;
+    icebergQty: string;
+    isWorking: boolean;
+    orderId: number;
+    origQty: string;
+    price: string;
+    side: string;
+    status: string;
+    stopPrice: string;
+    symbol: string;
+    time: number;
+    timeInForce: string;
+    type: string;
+    updateTime: number;
+    accountId: number;
+    selfTradePreventionMode: string;
+    preventedMatchId: string;
+    preventedQuantity: string;
+  }>>;
+  papiMarginGetOrderList(payload?: any): Promise<{
+    orderListId: number;
+    contingencyType: string;
+    listStatusType: string;
+    listOrderStatus: string;
+    listClientOrderId: string;
+    transactionTime: number;
+    symbol: string;
+    orders: Array<{
+      symbol: string;
+      orderId: number;
+      clientOrderId: string;
+    }>;
+  }>;
+  papiMarginGetAllOrderList(payload?: any): Promise<Array<{
+    orderListId: number;
+    contingencyType: string;
+    listStatusType: string;
+    listOrderStatus: string;
+    listClientOrderId: string;
+    transactionTime: number;
+    symbol: string;
+    orders: Array<{
+      symbol: string;
+      orderId: number;
+      clientOrderId: string;
+    }>;
+  }>>;
+  papiMarginGetOpenOrderList(payload?: any): Promise<Array<{
+    orderListId: number;
+    contingencyType: string;
+    listStatusType: string;
+    listOrderStatus: string;
+    listClientOrderId: string;
+    transactionTime: number;
+    symbol: string;
+    orders: Array<{
+      symbol: string;
+      orderId: number;
+      clientOrderId: string;
+    }>;
+  }>>;
+  papiMarginGetMyTrades(payload?: any): Promise<Array<{
+    commission: string;
+    commissionAsset: string;
+    id: number;
+    isBestMatch: boolean;
+    isBuyer: boolean;
+    isMaker: boolean;
+    orderId: number;
+    price: string;
+    qty: string;
+    symbol: string;
+    time: number;
+  }>>;
+  papiMarginRepayDebt(payload?: any): Promise<{
+    amount: string;
+    asset: string;
+    specifyRepayAssets: string[];
+    updateTime: number;
+    success: boolean;
+  }>;
+}

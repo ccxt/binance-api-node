@@ -489,6 +489,54 @@ test('types should compile correctly', async t => {
     const deliveryMarginHistory = client.deliveryMarginHistory({ symbol: 'BTCUSD_PERP' })
     const deliveryIncome = client.deliveryIncome({ symbol: 'BTCUSD_PERP' })
 
+    // Test endpoints added from the official REST catalogue
+    const executionRules = client.executionRules({ symbol: 'BTCUSDT' })
+    const uiCandles = client.uiCandles({ symbol: 'BTCUSDT', interval: '1h' })
+    const exchangeInfoSymbols = client.exchangeInfo({ symbols: ['BTCUSDT', 'ETHUSDT'] })
+    const orderListOco = client.orderListOco({
+        symbol: 'BTCUSDT',
+        side: 'SELL',
+        quantity: '0.001',
+        aboveType: 'LIMIT_MAKER',
+        abovePrice: '150000',
+        belowType: 'STOP_LOSS_LIMIT',
+        belowStopPrice: '50000',
+        belowPrice: '49000',
+        belowTimeInForce: 'GTC',
+    })
+    const orderAmendKeepPriority = client.orderAmendKeepPriority({
+        symbol: 'BTCUSDT',
+        orderId: 1,
+        newQty: '0.001',
+    })
+    const futuresOpenInterest = client.futuresOpenInterest({ symbol: 'BTCUSDT' })
+    const futuresAccountInfoV3 = client.futuresAccountInfoV3()
+    const futuresUpdateBatchOrders = client.futuresUpdateBatchOrders({
+        batchOrders: [{ orderId: 1, symbol: 'BTCUSDT', side: 'BUY', quantity: 1, price: 1 }],
+    })
+    const deliveryCreateAlgoOrder = client.deliveryCreateAlgoOrder({
+        symbol: 'BTCUSD_PERP',
+        side: 'SELL',
+        type: 'STOP_MARKET',
+        quantity: 1,
+        triggerPrice: '50000',
+    })
+    const deliveryBasis = client.deliveryBasis({
+        pair: 'BTCUSD',
+        contractType: 'PERPETUAL',
+        period: '5m',
+    })
+    const marginBorrowRepay = client.marginBorrowRepay({
+        asset: 'BTC',
+        isIsolated: 'FALSE',
+        amount: '0.01',
+        type: 'BORROW',
+    })
+    const papiUmAccount = client.papiUmAccount()
+    const portfolioMarginBalance = client.portfolioMarginBalance({ asset: 'USDT' })
+    const walletBalance = client.walletBalance()
+    const convertGetQuote = client.convertGetQuote({ fromAsset: 'USDT', toAsset: 'BTC' })
+
     // Test PAPI endpoints
     const papiPing = client.papiPing()
     const papiUmOrder = client.papiUmOrder({

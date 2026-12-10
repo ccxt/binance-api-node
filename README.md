@@ -1,6 +1,6 @@
 # binance-api-node [![telegram](https://patrolavia.github.io/telegram-badge/chat.png)](https://t.me/binance_api_node)[![build](https://img.shields.io/github/actions/workflow/status/viewblock/binance-api-node/ci.yml?style=flat-square)](https://github.com/ViewBlock/binance-api-node/actions) [![bnb](https://img.shields.io/badge/binance-winner-yellow.svg?style=flat-square)](https://github.com/binance-exchange/binance-api-node)
 
-> A complete API wrapper for the [Binance](https://binance.com) API.
+> A complete API wrapper for the [Binance](https://accounts.binance.com/register?ref=CCXTCOM) API.
 
 Note: This wrapper uses Promises, if they are not supported in your environment, you might
 want to add [a polyfill](https://github.com/stefanpenner/es6-promise) for them.
@@ -8,6 +8,10 @@ want to add [a polyfill](https://github.com/stefanpenner/es6-promise) for them.
 For PRs or issues, head over to the [source repository](https://github.com/Ashlar/binance-api-node).
 
 For contribution guidelines and development instructions, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+#### Need to create a Binance account?
+
+Use this [link](https://accounts.binance.com/register?ref=CCXTCOM) to help the project. It is a referral link: signing up through it supports the maintainers at no cost to you.
 
 #### Community Telegram Chat
 https://t.me/binance_api_node
@@ -128,6 +132,16 @@ Following examples will use the `await` form, which requires some configuration 
       - [avgPrice](#avgprice)
       - [prices](#prices)
       - [allBookTickers](#allbooktickers)
+      - [executionRules](#executionrules)
+      - [uiCandles](#uicandles)
+      - [ticker24hr](#ticker24hr)
+      - [tickerPrice](#tickerprice)
+      - [bookTicker](#bookticker)
+      - [rollingWindowTicker](#rollingwindowticker)
+      - [tradingDayTicker](#tradingdayticker)
+      - [referencePrice](#referenceprice)
+      - [referencePriceCalculation](#referencepricecalculation)
+      - [historicalBlockTrades](#historicalblocktrades)
     - [Futures Public REST Endpoints](#futures-public-rest-endpoints)
       - [futures ping](#futures-ping)
       - [futures time](#futures-time)
@@ -141,6 +155,24 @@ Following examples will use the `await` form, which requires some configuration 
       - [futures allBookTickers](#futures-allbooktickers)
       - [futures markPrice](#futures-markprice)
       - [futures AllForceOrders](#futures-allforceorders)
+      - [futuresTradesHistory](#futurestradeshistory)
+      - [futuresContinuousCandles](#futurescontinuouscandles)
+      - [futuresPremiumIndexCandles](#futurespremiumindexcandles)
+      - [futuresPriceTicker](#futurespriceticker)
+      - [futuresFundingInfo](#futuresfundinginfo)
+      - [futuresOpenInterest](#futuresopeninterest)
+      - [futuresOpenInterestHistory](#futuresopeninteresthistory)
+      - [futuresTopLongShortAccountRatio](#futurestoplongshortaccountratio)
+      - [futuresTopLongShortPositionRatio](#futurestoplongshortpositionratio)
+      - [futuresTakerBuySellVolume](#futurestakerbuysellvolume)
+      - [futuresBasis](#futuresbasis)
+      - [futuresDeliveryPrice](#futuresdeliveryprice)
+      - [futuresIndexInfo](#futuresindexinfo)
+      - [futuresAssetIndex](#futuresassetindex)
+      - [futuresConstituents](#futuresconstituents)
+      - [futuresInsuranceBalance](#futuresinsurancebalance)
+      - [futuresTradingSchedule](#futurestradingschedule)
+      - [futuresConvertExchangeInfo](#futuresconvertexchangeinfo)
     - [Delivery Public REST Endpoints](#delivery-public-rest-endpoints)
       - [delivery ping](#delivery-ping)
       - [delivery time](#delivery-time)
@@ -153,6 +185,17 @@ Following examples will use the `await` form, which requires some configuration 
       - [delivery prices](#delivery-prices)
       - [delivery allBookTickers](#delivery-allbooktickers)
       - [delivery markPrice](#delivery-markprice)
+      - [deliveryTradesHistory](#deliverytradeshistory)
+      - [deliveryContinuousCandles](#deliverycontinuouscandles)
+      - [deliveryPremiumIndexCandles](#deliverypremiumindexcandles)
+      - [deliveryFundingInfo](#deliveryfundinginfo)
+      - [deliveryOpenInterest](#deliveryopeninterest)
+      - [deliveryOpenInterestHistory](#deliveryopeninteresthistory)
+      - [deliveryTopLongShortAccountRatio](#deliverytoplongshortaccountratio)
+      - [deliveryTopLongShortPositionRatio](#deliverytoplongshortpositionratio)
+      - [deliveryTakerBuySellVolume](#deliverytakerbuysellvolume)
+      - [deliveryBasis](#deliverybasis)
+      - [deliveryConstituents](#deliveryconstituents)
     - [Authenticated REST Endpoints](#authenticated-rest-endpoints)
       - [order](#order)
       - [updateOrder](#updateorder)
@@ -187,6 +230,24 @@ Following examples will use the `await` form, which requires some configuration 
       - [lendingAccount](#lendingaccount)
       - [fundingWallet](#fundingwallet)
       - [apiPermission](#apipermission)
+      - [orderListOco](#orderlistoco)
+      - [orderListOto](#orderlistoto)
+      - [orderListOtoco](#orderlistotoco)
+      - [orderListOpo](#orderlistopo)
+      - [orderListOpoco](#orderlistopoco)
+      - [sorOrder](#sororder)
+      - [sorOrderTest](#sorordertest)
+      - [orderAmendKeepPriority](#orderamendkeeppriority)
+      - [orderAmendments](#orderamendments)
+      - [openOrderLists](#openorderlists)
+      - [orderRateLimit](#orderratelimit)
+      - [accountCommission](#accountcommission)
+      - [myAllocations](#myallocations)
+      - [myPreventedMatches](#mypreventedmatches)
+      - [myFilters](#myfilters)
+      - [Wallet endpoints](#wallet-endpoints)
+      - [Convert endpoints](#convert-endpoints)
+      - [Mining endpoints](#mining-endpoints)
     - [Margin](#margin)
       - [marginAccountInfo](#marginaccountinfo)
       - [marginLoan](#marginloan)
@@ -205,8 +266,11 @@ Following examples will use the `await` form, which requires some configuration 
       - [marginCancelOpenOrders](#margincancelopenorders)
       - [marginGetOrder](#margingetorder)
       - [marginGetOrderOco](#margingetorderoco)
+      - [More margin endpoints](#more-margin-endpoints)
     - [Portfolio Margin Endpoints](#portfolio-margin-endpoints)
       - [getPortfolioMarginAccountInfo](#getportfoliomarginaccountinfo)
+      - [More portfolio margin (PM Pro) endpoints](#more-portfolio-margin-pm-pro-endpoints)
+      - [PAPI (Portfolio Margin API) endpoints](#papi-portfolio-margin-api-endpoints)
     - [Futures Authenticated REST endpoints](#futures-authenticated-rest-endpoints)
       - [futuresOrder](#futuresorder)
       - [futuresUpdateOrder](#futuresupdateorder)
@@ -222,6 +286,33 @@ Following examples will use the `await` form, which requires some configuration 
       - [futuresAccountBalance](#futuresaccountbalance)
       - [futuresUserTrades](#futuresusertrades)
       - [futuresLeverageBracket](#futuresleveragebracket)
+      - [futuresOrderTest](#futuresordertest)
+      - [futuresUpdateBatchOrders](#futuresupdatebatchorders)
+      - [futuresOrderAmendments](#futuresorderamendments)
+      - [futuresCountdownCancelAll](#futurescountdowncancelall)
+      - [futuresOpenOrder](#futuresopenorder)
+      - [futuresForceOrders](#futuresforceorders)
+      - [futuresAdlQuantile](#futuresadlquantile)
+      - [futuresPositionRiskV3](#futurespositionriskv3)
+      - [futuresAccountInfoV3](#futuresaccountinfov3)
+      - [futuresAccountBalanceV3](#futuresaccountbalancev3)
+      - [futuresAccountConfig](#futuresaccountconfig)
+      - [futuresSymbolConfig](#futuressymbolconfig)
+      - [futuresApiTradingStatus](#futuresapitradingstatus)
+      - [futuresOrderRateLimit](#futuresorderratelimit)
+      - [futuresGetFeeBurn](#futuresgetfeeburn)
+      - [futuresSetFeeBurn](#futuressetfeeburn)
+      - [futuresPmAccountInfo](#futurespmaccountinfo)
+      - [futuresStockContract](#futuresstockcontract)
+      - [futuresOrderHistoryDownloadId](#futuresorderhistorydownloadid)
+      - [futuresOrderHistoryDownloadLink](#futuresorderhistorydownloadlink)
+      - [futuresTradeHistoryDownloadId](#futurestradehistorydownloadid)
+      - [futuresTradeHistoryDownloadLink](#futurestradehistorydownloadlink)
+      - [futuresIncomeHistoryDownloadId](#futuresincomehistorydownloadid)
+      - [futuresIncomeHistoryDownloadLink](#futuresincomehistorydownloadlink)
+      - [futuresConvertGetQuote](#futuresconvertgetquote)
+      - [futuresConvertAcceptQuote](#futuresconvertacceptquote)
+      - [futuresConvertOrderStatus](#futuresconvertorderstatus)
     - [Delivery Authenticated REST endpoints](#delivery-authenticated-rest-endpoints)
       - [deliveryGetOrder](#deliverygetorder)
       - [deliveryAllOrders](#deliveryallorders)
@@ -235,6 +326,27 @@ Following examples will use the `await` form, which requires some configuration 
       - [deliveryAccountBalance](#deliveryaccountbalance)
       - [deliveryUserTrades](#deliveryusertrades)
       - [deliveryLeverageBracket](#deliveryleveragebracket)
+      - [deliveryUpdateOrder](#deliveryupdateorder)
+      - [deliveryUpdateBatchOrders](#deliveryupdatebatchorders)
+      - [deliveryOrderAmendments](#deliveryorderamendments)
+      - [deliveryCountdownCancelAll](#deliverycountdowncancelall)
+      - [deliveryOpenOrder](#deliveryopenorder)
+      - [deliveryForceOrders](#deliveryforceorders)
+      - [deliveryAdlQuantile](#deliveryadlquantile)
+      - [deliveryCreateAlgoOrder](#deliverycreatealgoorder)
+      - [deliveryCancelAlgoOrder](#deliverycancelalgoorder)
+      - [deliveryCancelAllAlgoOpenOrders](#deliverycancelallalgoopenorders)
+      - [deliveryGetAlgoOrder](#deliverygetalgoorder)
+      - [deliveryGetOpenAlgoOrders](#deliverygetopenalgoorders)
+      - [deliveryGetAllAlgoOrders](#deliverygetallalgoorders)
+      - [deliveryLeverageBracketV2](#deliveryleveragebracketv2)
+      - [deliveryCommissionRate](#deliverycommissionrate)
+      - [deliveryOrderHistoryDownloadId](#deliveryorderhistorydownloadid)
+      - [deliveryOrderHistoryDownloadLink](#deliveryorderhistorydownloadlink)
+      - [deliveryTradeHistoryDownloadId](#deliverytradehistorydownloadid)
+      - [deliveryTradeHistoryDownloadLink](#deliverytradehistorydownloadlink)
+      - [deliveryIncomeHistoryDownloadId](#deliveryincomehistorydownloadid)
+      - [deliveryIncomeHistoryDownloadLink](#deliveryincomehistorydownloadlink)
     - [WebSockets](#websockets)
       - [depth](#depth)
       - [customSubStream](#customsubstream)
@@ -243,7 +355,7 @@ Following examples will use the `await` form, which requires some configuration 
       - [allTickers](#alltickers)
       - [miniTicker](#miniticker)
       - [allMiniTickers](#allminitickers)
-      - [bookTicker](#bookticker)
+      - [bookTicker](#bookticker-1)
       - [candles](#candles-1)
       - [trades](#trades-1)
       - [aggTrades](#aggtrades-1)
@@ -284,6 +396,17 @@ Following examples will use the `await` form, which requires some configuration 
 | httpFutures | String   | false    | Changes the default endpoint                 |
 | wsBase      | String   | false    | Changes the default endpoint                 |
 | wsFutures   | String   | false    | Changes the default endpoint                 |
+| httpDelivery | String  | false    | Changes the default COIN-M futures endpoint  |
+| httpPortfolioMargin | String | false | Changes the default portfolio margin (PAPI) endpoint |
+| testnet     | Boolean  | false    | Use the Binance demo trading environment (spot, USDⓈ-M and COIN-M futures) |
+| proxy       | String   | false    | HTTP(S) proxy URL (Node.js only)             |
+
+List parameters such as `symbols`, `orderIdList` or `batchOrders` can be passed as plain arrays, they are JSON-encoded automatically:
+
+```js
+await client.exchangeInfo({ symbols: ['BTCUSDT', 'ETHUSDT'] })
+await client.futuresCancelBatchOrders({ symbol: 'BTCUSDT', orderIdList: [123, 456] })
+```
 
 ### Public REST Endpoints
 
@@ -650,6 +773,391 @@ console.log(await client.allBookTickers())
 ```
 
 </details>
+
+#### executionRules
+
+Query Execution Rules. Calls `GET /api/v3/executionRules`.
+
+```js
+console.log(
+  await client.executionRules({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO | Query for specified symbol. |
+| symbols | Array<string> | NO | Query for multiple symbols. |
+| symbolStatus | enum | NO | Query for all symbols with the specified status. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbolRules": [
+    {
+      "symbol": "BTCUSDT",
+      "rules": [
+        {
+          "ruleType": "PRICE_RANGE",
+          "bidLimitMultUp": "1.1500",
+          "bidLimitMultDown": "0.8500",
+          "askLimitMultUp": "1.1500",
+          "askLimitMultDown": "0.8500"
+        }
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+#### uiCandles
+
+UIKlines. Calls `GET /api/v3/uiKlines`.
+
+```js
+console.log(
+  await client.uiCandles({
+    symbol: 'BTCUSDT',
+    interval: '1h',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| interval | enum | YES |  |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+| timeZone | string | NO | Default: 0 (UTC) |
+| limit | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "openTime": 1796886000000,
+    "open": "48840.15000000",
+    "high": "48883.20000000",
+    "low": "48392.09000000",
+    "close": "48494.71000000",
+    "volume": "1103.51209000",
+    "closeTime": 1796889599999,
+    "quoteVolume": "53583145.26587340",
+    "trades": 37933,
+    "baseAssetVolume": "425.08892000",
+    "quoteAssetVolume": "20643802.88101450"
+  },
+  {
+    "openTime": 1796889600000,
+    "open": "48477.45000000",
+    "high": "48520.64000000",
+    "low": "47634.89000000",
+    "close": "47685.61000000",
+    "volume": "1669.55501000",
+    "closeTime": 1796893199999,
+    "quoteVolume": "80293447.84343780",
+    "trades": 56555,
+    "baseAssetVolume": "660.27835000",
+    "quoteAssetVolume": "31766823.30800100"
+  }
+]
+```
+
+</details>
+
+#### ticker24hr
+
+24hr ticker price change statistics. Calls `GET /api/v3/ticker/24hr`.
+
+```js
+console.log(
+  await client.ticker24hr({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO | Either `symbol` or `symbols` must be provided |
+| symbols | Array<string> | NO | Either `symbol` or `symbols` must be provided |
+| type | enum | NO |  |
+| symbolStatus | enum | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "priceChange": "-824.13000000",
+  "priceChangePercent": "-1.700",
+  "weightedAvgPrice": "49646.24962247",
+  "prevClosePrice": "48485.27000000",
+  "lastPrice": "47661.14000000",
+  "lastQty": "0.11956000",
+  "bidPrice": "47656.52000000",
+  "bidQty": "0.01993000",
+  "askPrice": "47661.14000000",
+  "askQty": "1.47528000",
+  "openPrice": "48485.27000000",
+  "highPrice": "51063.14000000",
+  "lowPrice": "47634.89000000",
+  "volume": "45210.59662000",
+  "quoteVolume": "2244536565.37713870",
+  "openTime": 1796806355946,
+  "closeTime": 1796892755946,
+  "firstId": 375757718,
+  "lastId": 377212995,
+  "count": 1455278
+}
+```
+
+</details>
+
+#### tickerPrice
+
+Symbol price ticker. Calls `GET /api/v3/ticker/price`.
+
+```js
+console.log(
+  await client.tickerPrice({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO | Parameter symbol and symbols cannot be used in combination. |
+| symbols | Array<string> | NO | Parameter symbol and symbols cannot be used in combination. |
+| symbolStatus | enum | NO | Filters for symbols that have this `tradingStatus`. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "price": "47656.43000000"
+}
+```
+
+</details>
+
+#### bookTicker
+
+Symbol order book ticker. Calls `GET /api/v3/ticker/bookTicker`.
+
+```js
+console.log(
+  await client.bookTicker({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO | Parameter symbol and symbols cannot be used in combination. |
+| symbols | Array<string> | NO | Parameter symbol and symbols cannot be used in combination. |
+| symbolStatus | enum | NO | Filters for symbols that have this `tradingStatus`. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "bidPrice": "47660.06000000",
+  "bidQty": "0.00382000",
+  "askPrice": "47660.07000000",
+  "askQty": "3.61222000"
+}
+```
+
+</details>
+
+#### rollingWindowTicker
+
+Rolling window price change statistics. Calls `GET /api/v3/ticker`.
+
+```js
+console.log(
+  await client.rollingWindowTicker({
+    symbol: 'BTCUSDT',
+    windowSize: '4h',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO | Either `symbol` or `symbols` must be provided |
+| symbols | Array<string> | NO | Either `symbol` or `symbols` must be provided |
+| windowSize | enum | NO | Units cannot be combined (e.g. `1d2h` is not allowed). |
+| type | enum | NO |  |
+| symbolStatus | enum | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "priceChange": "-1275.73000000",
+  "priceChangePercent": "-2.607",
+  "weightedAvgPrice": "48500.30742819",
+  "openPrice": "48936.86000000",
+  "highPrice": "48969.47000000",
+  "lowPrice": "47634.89000000",
+  "lastPrice": "47661.13000000",
+  "volume": "5600.76553000",
+  "quoteVolume": "271638850.03818510",
+  "openTime": 1796878320000,
+  "closeTime": 1796892757863,
+  "firstId": 377025155,
+  "lastId": 377212972,
+  "count": 187818
+}
+```
+
+</details>
+
+#### tradingDayTicker
+
+Trading Day Ticker. Calls `GET /api/v3/ticker/tradingDay`.
+
+```js
+console.log(
+  await client.tradingDayTicker({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO | Either `symbol` or `symbols` must be provided. |
+| symbols | Array<string> | NO | Either `symbol` or `symbols` must be provided. |
+| timeZone | string | NO | Default: 0 (UTC) |
+| type | enum | NO |  |
+| symbolStatus | enum | NO | Filters for symbols that have this `tradingStatus`. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "priceChange": "-2771.87000000",
+  "priceChangePercent": "-5.496",
+  "weightedAvgPrice": "48931.95886271",
+  "openPrice": "50431.94000000",
+  "highPrice": "50431.95000000",
+  "lowPrice": "47634.89000000",
+  "lastPrice": "47660.07000000",
+  "volume": "12446.20710000",
+  "quoteVolume": "609017293.81393190",
+  "openTime": 1796860800000,
+  "closeTime": 1796947199999,
+  "firstId": 376786810,
+  "lastId": 377213038,
+  "count": 426229
+}
+```
+
+</details>
+
+#### referencePrice
+
+Query Reference Price. Calls `GET /api/v3/referencePrice`.
+
+```js
+console.log(
+  await client.referencePrice({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "referencePrice": "47779.12486829",
+  "timestamp": 1796892757933
+}
+```
+
+</details>
+
+#### referencePriceCalculation
+
+Query Reference Price Calculation. Calls `GET /api/v3/referencePrice/calculation`.
+
+```js
+console.log(
+  await client.referencePriceCalculation({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| symbolStatus | enum | NO | Supported values: `TRADING`, `HALT`, `BREAK`, `CANCEL_ONLY` |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "calculationType": "ARITHMETIC_MEAN",
+  "bucketCount": 80,
+  "bucketWidthMs": 3750
+}
+```
+
+</details>
+
+#### historicalBlockTrades
+
+Historical Block Trades. Calls `GET /api/v3/historicalBlockTrades`.
+
+```js
+console.log(
+  await client.historicalBlockTrades({
+    symbol: 'BTCUSDT',
+    fromId: 0,
+    limit: 5,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| fromId | number | YES | Block trade ID to fetch from |
+| limit | number | NO | Default: 500; Maximum: 1000 |
 
 ### Futures Public REST Endpoints
 
@@ -1024,6 +1532,841 @@ console.log(await client.futuresAllForceOrders())
 
 </details>
 
+#### futuresTradesHistory
+
+Old Trades Lookup. Calls `GET /fapi/v1/historicalTrades`.
+
+```js
+console.log(
+  await client.futuresTradesHistory({
+    symbol: 'BTCUSDT',
+    limit: 5,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| limit | number | NO |  |
+| fromId | number | NO | TradeId to fetch from. Default gets most recent trades. |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "id": 567700471,
+    "price": "47792.60",
+    "qty": "0.0001",
+    "quoteQty": "4.77",
+    "time": 1796892766930,
+    "isBuyerMaker": true,
+    "isRPITrade": false
+  },
+  {
+    "id": 567700472,
+    "price": "47792.60",
+    "qty": "0.0010",
+    "quoteQty": "47.79",
+    "time": 1796892767034,
+    "isBuyerMaker": true,
+    "isRPITrade": false
+  }
+]
+```
+
+</details>
+
+#### futuresContinuousCandles
+
+Continuous Contract Kline/Candlestick Data. Calls `GET /fapi/v1/continuousKlines`.
+
+```js
+console.log(
+  await client.futuresContinuousCandles({
+    pair: 'BTCUSDT',
+    contractType: 'PERPETUAL',
+    interval: '1h',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| pair | string | YES | After CM migration, accepts both UM and CM pair values. |
+| contractType | enum | YES | Futurestype |
+| interval | enum | YES |  |
+| startTime | number | NO | Start time |
+| endTime | number | NO | End time |
+| limit | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "openTime": 1796886000000,
+    "open": "48797.10",
+    "high": "48826.20",
+    "low": "48467.90",
+    "close": "48478.40",
+    "volume": "125945.6086",
+    "closeTime": 1796889599999,
+    "quoteVolume": "6119137339.093080",
+    "trades": 17283,
+    "baseAssetVolume": "26124.0357",
+    "quoteAssetVolume": "1269889051.161830"
+  },
+  {
+    "openTime": 1796889600000,
+    "open": "48478.40",
+    "high": "48491.20",
+    "low": "47682.60",
+    "close": "47682.60",
+    "volume": "152188.6730",
+    "closeTime": 1796893199999,
+    "quoteVolume": "7334288494.250590",
+    "trades": 20342,
+    "baseAssetVolume": "21942.8502",
+    "quoteAssetVolume": "1058163565.789780"
+  }
+]
+```
+
+</details>
+
+#### futuresPremiumIndexCandles
+
+Premium index Kline Data. Calls `GET /fapi/v1/premiumIndexKlines`.
+
+```js
+console.log(
+  await client.futuresPremiumIndexCandles({
+    symbol: 'BTCUSDT',
+    interval: '1h',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES | After CM migration, accepts both UM and CM symbols. |
+| interval | enum | YES |  |
+| startTime | number | NO | Start time |
+| endTime | number | NO | End time |
+| limit | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "openTime": 1796886000000,
+    "open": "-0.00076093",
+    "high": "0.00154311",
+    "low": "-0.00105930",
+    "close": "-0.00017189",
+    "volume": "0",
+    "closeTime": 1796889599999,
+    "quoteVolume": "0",
+    "trades": 60,
+    "baseAssetVolume": "0",
+    "quoteAssetVolume": "0"
+  },
+  {
+    "openTime": 1796889600000,
+    "open": "-0.00009823",
+    "high": "0.00240095",
+    "low": "-0.00161466",
+    "close": "0.00102057",
+    "volume": "0",
+    "closeTime": 1796893199999,
+    "quoteVolume": "0",
+    "trades": 53,
+    "baseAssetVolume": "0",
+    "quoteAssetVolume": "0"
+  }
+]
+```
+
+</details>
+
+#### futuresPriceTicker
+
+Symbol Price Ticker V2. Calls `GET /fapi/v2/ticker/price`.
+
+```js
+console.log(
+  await client.futuresPriceTicker({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "price": "47678.60",
+  "time": 1796892768149
+}
+```
+
+</details>
+
+#### futuresFundingInfo
+
+Get Funding Rate Info. Calls `GET /fapi/v1/fundingInfo`.
+
+```js
+console.log(
+  await client.futuresFundingInfo(),
+)
+```
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "symbol": "SUSHIUSDT",
+    "adjustedFundingRateCap": "0.0075",
+    "adjustedFundingRateFloor": "-0.0075",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "CGPTUSDT",
+    "adjustedFundingRateCap": "0.0075",
+    "adjustedFundingRateFloor": "-0.0075",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  }
+]
+```
+
+</details>
+
+#### futuresOpenInterest
+
+Open Interest. Calls `GET /fapi/v1/openInterest`.
+
+```js
+console.log(
+  await client.futuresOpenInterest({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "openInterest": "540084423.7971",
+  "time": 1796892761136
+}
+```
+
+</details>
+
+#### futuresOpenInterestHistory
+
+Open Interest Statistics. Calls `GET /futures/data/openInterestHist`.
+
+```js
+console.log(
+  await client.futuresOpenInterestHistory({
+    symbol: 'BTCUSDT',
+    period: '5m',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| period | enum | YES |  |
+| limit | number | NO |  |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "symbol": "BTCUSDT",
+    "sumOpenInterest": "110160.00800000",
+    "sumOpenInterestValue": "5288392820.70271600",
+    "CMCCirculatingSupply": "20119925.00000000",
+    "timestamp": 1796892300000
+  },
+  {
+    "symbol": "BTCUSDT",
+    "sumOpenInterest": "110259.50900000",
+    "sumOpenInterestValue": "5258070935.87902100",
+    "CMCCirculatingSupply": "20119925.00000000",
+    "timestamp": 1796892600000
+  }
+]
+```
+
+</details>
+
+#### futuresTopLongShortAccountRatio
+
+Top Trader Long/Short Account Ratio. Calls `GET /futures/data/topLongShortAccountRatio`.
+
+```js
+console.log(
+  await client.futuresTopLongShortAccountRatio({
+    symbol: 'BTCUSDT',
+    period: '5m',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| period | enum | YES |  |
+| limit | number | NO |  |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "symbol": "BTCUSDT",
+    "longAccount": "0.6755",
+    "longShortRatio": "2.0817",
+    "shortAccount": "0.3245",
+    "timestamp": 1796892300000
+  },
+  {
+    "symbol": "BTCUSDT",
+    "longAccount": "0.6753",
+    "longShortRatio": "2.0798",
+    "shortAccount": "0.3247",
+    "timestamp": 1796892600000
+  }
+]
+```
+
+</details>
+
+#### futuresTopLongShortPositionRatio
+
+Top Trader Long/Short Position Ratio. Calls `GET /futures/data/topLongShortPositionRatio`.
+
+```js
+console.log(
+  await client.futuresTopLongShortPositionRatio({
+    symbol: 'BTCUSDT',
+    period: '5m',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| period | enum | YES |  |
+| limit | number | NO |  |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "symbol": "BTCUSDT",
+    "longAccount": "0.6182",
+    "longShortRatio": "1.6191",
+    "shortAccount": "0.3818",
+    "timestamp": 1796892300000
+  },
+  {
+    "symbol": "BTCUSDT",
+    "longAccount": "0.6180",
+    "longShortRatio": "1.6176",
+    "shortAccount": "0.3820",
+    "timestamp": 1796892600000
+  }
+]
+```
+
+</details>
+
+#### futuresTakerBuySellVolume
+
+Taker Buy/Sell Volume. Calls `GET /futures/data/takerlongshortRatio`.
+
+```js
+console.log(
+  await client.futuresTakerBuySellVolume({
+    symbol: 'BTCUSDT',
+    period: '5m',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| period | enum | YES |  |
+| limit | number | NO |  |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "buySellRatio": "0.7683",
+    "sellVol": "414.3430",
+    "buyVol": "318.3380",
+    "timestamp": 1796891700000
+  },
+  {
+    "buySellRatio": "1.3051",
+    "sellVol": "1420.1760",
+    "buyVol": "1853.4190",
+    "timestamp": 1796892000000
+  }
+]
+```
+
+</details>
+
+#### futuresBasis
+
+Basis. Calls `GET /futures/data/basis`.
+
+```js
+console.log(
+  await client.futuresBasis({
+    pair: 'BTCUSDT',
+    contractType: 'PERPETUAL',
+    period: '5m',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| pair | string | YES |  |
+| contractType | enum | YES |  |
+| period | enum | YES |  |
+| limit | number | NO |  |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "indexPrice": "48118.72326087",
+    "contractType": "PERPETUAL",
+    "basisRate": "-0.0005",
+    "futuresPrice": "48094.80",
+    "annualizedBasisRate": "",
+    "basis": "-23.92326087",
+    "pair": "BTCUSDT",
+    "timestamp": 1796892000000
+  },
+  {
+    "indexPrice": "48027.08826087",
+    "contractType": "PERPETUAL",
+    "basisRate": "-0.0004",
+    "futuresPrice": "48005.80",
+    "annualizedBasisRate": "",
+    "basis": "-21.28826087",
+    "pair": "BTCUSDT",
+    "timestamp": 1796892300000
+  }
+]
+```
+
+</details>
+
+#### futuresDeliveryPrice
+
+Quarterly Contract Settlement Price. Calls `GET /futures/data/delivery-price`.
+
+```js
+console.log(
+  await client.futuresDeliveryPrice({
+    pair: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| pair | string | YES |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "deliveryTime": 1782432000000,
+    "deliveryPrice": 60608.3
+  },
+  {
+    "deliveryTime": 1774569600000,
+    "deliveryPrice": 68656.7
+  }
+]
+```
+
+</details>
+
+#### futuresIndexInfo
+
+Composite Index Symbol Information. Calls `GET /fapi/v1/indexInfo`.
+
+```js
+console.log(
+  await client.futuresIndexInfo(),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "symbol": "ALLUSDT",
+    "time": 1796892770000,
+    "component": "baseAsset",
+    "baseAssetList": [
+      {
+        "baseAsset": "1000000BOB",
+        "quoteAsset": "USDT",
+        "weightInQuantity": "32.46917480",
+        "weightInPercentage": "0.00217391"
+      },
+      {
+        "baseAsset": "1000000MOG",
+        "quoteAsset": "USDT",
+        "weightInQuantity": "1.79955965",
+        "weightInPercentage": "0.00217391"
+      },
+      {
+        "baseAsset": "1000BONK",
+        "quoteAsset": "USDT",
+        "weightInQuantity": "91.15962751",
+        "weightInPercentage": "0.00217391"
+      },
+      {
+        "baseAsset": "1000CAT",
+        "quoteAsset": "USDT",
+        "weightInQuantity": "243.79888232",
+        "weightInPercentage": "0.00217391"
+      },
+      {
+        "baseAsset": "1000CHEEMS",
+        "quoteAsset": "USDT",
+        "weightInQuantity": "1915.69295825",
+        "weightInPercentage": "0.00217391"
+      },
+      {
+        "baseAsset": "1000FLOKI",
+        "quoteAsset": "USDT",
+        "weightInQuantity": "20.99620525",
+  // ...
+```
+
+</details>
+
+#### futuresAssetIndex
+
+Multi-Assets Mode Asset Index. Calls `GET /fapi/v1/assetIndex`.
+
+```js
+console.log(
+  await client.futuresAssetIndex({
+    symbol: 'BTCUSD',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO | Asset pair |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSD",
+  "time": 1796892772000,
+  "index": "47655.03791385",
+  "bidBuffer": "0.05000000",
+  "askBuffer": "0.05000000",
+  "bidRate": "45272.28601816",
+  "askRate": "50037.78980954",
+  "autoExchangeBidBuffer": "0.05000000",
+  "autoExchangeAskBuffer": "0.05000000",
+  "autoExchangeBidRate": "45272.28601816",
+  "autoExchangeAskRate": "50037.78980954"
+}
+```
+
+</details>
+
+#### futuresConstituents
+
+Query Index Price Constituents. Calls `GET /fapi/v1/constituents`.
+
+```js
+console.log(
+  await client.futuresConstituents({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "time": 1796892750537,
+  "constituents": [
+    {
+      "exchange": "binance",
+      "symbol": "BTCUSDT",
+      "price": "47699.74000000",
+      "weight": "0.43478261"
+    },
+    {
+      "exchange": "okex",
+      "symbol": "BTC-USDT",
+      "price": "47700.80000000",
+      "weight": "0.13043478"
+    },
+    {
+      "exchange": "coinbase",
+      "symbol": "BTC-USDT",
+      "price": "47682.62000000",
+      "weight": "0.13043478"
+    },
+    {
+      "exchange": "gateio",
+      "symbol": "BTC_USDT",
+      "price": "47699.80000000",
+      "weight": "0.04347826"
+    },
+    {
+      "exchange": "kucoin",
+      "symbol": "BTC-USDT",
+      "price": "47734.40000000",
+      "weight": "0.06521739"
+    },
+    {
+      "exchange": "mexc",
+      "symbol": "BTCUSDT",
+      "price": "47729.23000000",
+      "weight": "0.06521739"
+    },
+  // ...
+```
+
+</details>
+
+#### futuresInsuranceBalance
+
+Query Insurance Fund Balance Snapshot. Calls `GET /fapi/v1/insuranceBalance`.
+
+```js
+console.log(
+  await client.futuresInsuranceBalance({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO | Symbol |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbols": [
+    "0GUSDT",
+    "1000000BOBUSDT",
+    "1000000MOGUSDT",
+    "1000BONKUSDC",
+    "1000BONKUSDT",
+    "1000CATUSDT",
+    "1000CHEEMSUSDT",
+    "1000FLOKIUSDT",
+    "1000LUNCUSDT",
+    "1000PEPEUSDC",
+    "1000PEPEUSDT",
+    "1000RATSUSDT",
+    "1000SATSUSDT",
+    "1000SHIBUSDC",
+    "1000SHIBUSDT",
+    "1000WHYUSDT",
+    "1000XECUSDT",
+    "1000XUSDT",
+    "1INCHUSDT",
+    "1MBABYDOGEUSDT",
+    "2ZUSDT",
+    "42USDT",
+    "4USDT",
+    "AAVEUSDC",
+    "ABCCCUSDT",
+    "ACEUSDT",
+    "ACHUSDT",
+    "ACTUSDT",
+    "ACUUSDT",
+    "ACXUSDT",
+    "ADAUSDC",
+    "AEROUSDT",
+    "AEVOUSDT",
+    "AGLDUSDT",
+    "AGTUSDT",
+    "AIAUSDT",
+    "AINUSDT",
+    "AIOTUSDT",
+  // ...
+```
+
+</details>
+
+#### futuresTradingSchedule
+
+Trading Schedule. Calls `GET /fapi/v1/tradingSchedule`.
+
+```js
+console.log(
+  await client.futuresTradingSchedule(),
+)
+```
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "updateTime": 1796876463505,
+  "marketSchedules": {
+    "COMMODITY": {
+      "sessions": [
+        {
+          "startTime": 1796187600000,
+          "endTime": 1796421600000,
+          "type": "REGULAR"
+        },
+        {
+          "startTime": 1796421600000,
+          "endTime": 1796598000000,
+          "type": "NO_TRADING"
+        },
+        {
+          "startTime": 1796598000000,
+          "endTime": 1797026400000,
+          "type": "REGULAR"
+        },
+        {
+          "startTime": 1797026400000,
+          "endTime": 1797202800000,
+          "type": "NO_TRADING"
+        },
+        {
+          "startTime": 1797202800000,
+          "endTime": 1797570000000,
+          "type": "REGULAR"
+        }
+      ]
+    },
+    "CN_EQUITY": {
+      "sessions": [
+        {
+          "startTime": 1796140800000,
+          "endTime": 1796175000000,
+          "type": "NO_TRADING"
+        },
+        {
+  // ...
+```
+
+</details>
+
+#### futuresConvertExchangeInfo
+
+List All Convert Pairs. Calls `GET /fapi/v1/convert/exchangeInfo`.
+
+```js
+console.log(
+  await client.futuresConvertExchangeInfo({
+    fromAsset: 'USDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| fromAsset | string | NO | User spends coin |
+| toAsset | string | NO | User receives coin |
+
 ### Delivery Public REST Endpoints
 
 #### delivery ping
@@ -1372,6 +2715,549 @@ console.log(await client.deliveryMarkPrice())
 
 </details>
 
+#### deliveryTradesHistory
+
+Old Trades Lookup. Calls `GET /dapi/v1/historicalTrades`.
+
+```js
+console.log(
+  await client.deliveryTradesHistory({
+    symbol: 'BTCUSD_PERP',
+    limit: 5,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES | Symbol |
+| limit | number | NO | Maximum number of records to return. |
+| fromId | number | NO | TradeId to fetch from. Default gets most recent trades. |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "id": 880780637,
+    "price": "47651.4",
+    "qty": "8",
+    "baseQty": "0.01678859",
+    "time": 1796892790575,
+    "isBuyerMaker": true
+  },
+  {
+    "id": 880780638,
+    "price": "47651.4",
+    "qty": "2",
+    "baseQty": "0.00419714",
+    "time": 1796892790619,
+    "isBuyerMaker": true
+  }
+]
+```
+
+</details>
+
+#### deliveryContinuousCandles
+
+Continuous Contract Kline/Candlestick Data. Calls `GET /dapi/v1/continuousKlines`.
+
+```js
+console.log(
+  await client.deliveryContinuousCandles({
+    pair: 'BTCUSD',
+    contractType: 'PERPETUAL',
+    interval: '1h',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| pair | string | YES | After CM migration, accepts both CM and UM pair values. |
+| contractType | enum | YES |  |
+| interval | enum | YES | Interval |
+| startTime | number | NO | Start time |
+| endTime | number | NO | End time |
+| limit | number | NO | Maximum number of records to return. |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "openTime": 1796886000000,
+    "open": "48784.0",
+    "high": "48830.4",
+    "low": "48348.2",
+    "close": "48445.1",
+    "volume": "88482853",
+    "closeTime": 1796889599999,
+    "baseVolume": "182224.39955582",
+    "trades": 106554,
+    "quoteAssetVolume": "35034179",
+    "baseAssetVolume": "72116.87872676"
+  },
+  {
+    "openTime": 1796889600000,
+    "open": "48445.1",
+    "high": "48460.9",
+    "low": "47611.9",
+    "close": "47635.2",
+    "volume": "137358178",
+    "closeTime": 1796893199999,
+    "baseVolume": "285609.22558522",
+    "trades": 108568,
+    "quoteAssetVolume": "60620227",
+    "baseAssetVolume": "125959.46506342"
+  }
+]
+```
+
+</details>
+
+#### deliveryPremiumIndexCandles
+
+Premium index Kline Data. Calls `GET /dapi/v1/premiumIndexKlines`.
+
+```js
+console.log(
+  await client.deliveryPremiumIndexCandles({
+    symbol: 'BTCUSD_PERP',
+    interval: '1h',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES | After CM migration, accepts both CM and UM symbols. |
+| interval | enum | YES | Interval |
+| startTime | number | NO | Start time |
+| endTime | number | NO | End time |
+| limit | number | NO | Maximum number of records to return. |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "openTime": 1796886000000,
+    "open": "-0.00072158",
+    "high": "0.00000000",
+    "low": "-0.00094947",
+    "close": "-0.00015262",
+    "volume": "0",
+    "closeTime": 1796889599999,
+    "baseVolume": "0",
+    "trades": 60,
+    "quoteAssetVolume": "0",
+    "baseAssetVolume": "0"
+  },
+  {
+    "openTime": 1796889600000,
+    "open": "-0.00037412",
+    "high": "0.00000000",
+    "low": "-0.00124545",
+    "close": "-0.00095771",
+    "volume": "0",
+    "closeTime": 1796893199999,
+    "baseVolume": "0",
+    "trades": 53,
+    "quoteAssetVolume": "0",
+    "baseAssetVolume": "0"
+  }
+]
+```
+
+</details>
+
+#### deliveryFundingInfo
+
+Get Funding Rate Info. Calls `GET /dapi/v1/fundingInfo`.
+
+```js
+console.log(
+  await client.deliveryFundingInfo(),
+)
+```
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "symbol": "SUSHIUSDT",
+    "adjustedFundingRateCap": "0.0075",
+    "adjustedFundingRateFloor": "-0.0075",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "CGPTUSDT",
+    "adjustedFundingRateCap": "0.0075",
+    "adjustedFundingRateFloor": "-0.0075",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  }
+]
+```
+
+</details>
+
+#### deliveryOpenInterest
+
+Open Interest. Calls `GET /dapi/v1/openInterest`.
+
+```js
+console.log(
+  await client.deliveryOpenInterest({
+    symbol: 'BTCUSD_PERP',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES | Symbol |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSD_PERP",
+  "pair": "BTCUSD",
+  "openInterest": "196174376536",
+  "contractType": "PERPETUAL",
+  "time": 1796892784050
+}
+```
+
+</details>
+
+#### deliveryOpenInterestHistory
+
+Open Interest Statistics. Calls `GET /futures/data/openInterestHist`.
+
+```js
+console.log(
+  await client.deliveryOpenInterestHistory({
+    pair: 'BTCUSD',
+    contractType: 'PERPETUAL',
+    period: '5m',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| pair | string | YES |  |
+| period | enum | YES |  |
+| contractType | enum | NO | Contract type filter. If omitted, returns aggregated data across all contract types. |
+| limit | number | NO | Maximum number of records to return. |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "contractType": "PERPETUAL",
+    "sumOpenInterest": "7417214.00000000",
+    "sumOpenInterestValue": "15426.40070048",
+    "pair": "BTCUSD",
+    "timestamp": 1796892000000
+  },
+  {
+    "contractType": "PERPETUAL",
+    "sumOpenInterest": "7407479.00000000",
+    "sumOpenInterestValue": "15446.92249304",
+    "pair": "BTCUSD",
+    "timestamp": 1796892300000
+  }
+]
+```
+
+</details>
+
+#### deliveryTopLongShortAccountRatio
+
+Top Trader Long/Short Account Ratio. Calls `GET /futures/data/topLongShortAccountRatio`.
+
+```js
+console.log(
+  await client.deliveryTopLongShortAccountRatio({
+    pair: 'BTCUSD',
+    period: '5m',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| pair | string | YES | Pair |
+| period | enum | YES |  |
+| contractType | enum | NO | Contract type filter. If omitted, returns aggregated data across all contract types. |
+| limit | number | NO | Maximum number of records to return. |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "longAccount": "0.7677",
+    "longShortRatio": "3.4880",
+    "shortAccount": "0.2201",
+    "pair": "BTCUSD",
+    "timestamp": 1796892000000
+  },
+  {
+    "longAccount": "0.7677",
+    "longShortRatio": "3.4864",
+    "shortAccount": "0.2202",
+    "pair": "BTCUSD",
+    "timestamp": 1796892300000
+  }
+]
+```
+
+</details>
+
+#### deliveryTopLongShortPositionRatio
+
+Top Trader Long/Short Position Ratio. Calls `GET /futures/data/topLongShortPositionRatio`.
+
+```js
+console.log(
+  await client.deliveryTopLongShortPositionRatio({
+    pair: 'BTCUSD',
+    period: '5m',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| pair | string | YES |  |
+| period | enum | YES |  |
+| contractType | enum | NO | Contract type filter. If omitted, returns aggregated data across all contract types. |
+| limit | number | NO | Maximum number of records to return. |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "shortPosition": "0.4335",
+    "longShortRatio": "1.3067",
+    "longPosition": "0.5665",
+    "pair": "BTCUSD",
+    "timestamp": 1796892000000
+  },
+  {
+    "shortPosition": "0.4333",
+    "longShortRatio": "1.3078",
+    "longPosition": "0.5667",
+    "pair": "BTCUSD",
+    "timestamp": 1796892300000
+  }
+]
+```
+
+</details>
+
+#### deliveryTakerBuySellVolume
+
+Taker Buy/Sell Volume. Calls `GET /futures/data/takerBuySellVol`.
+
+```js
+console.log(
+  await client.deliveryTakerBuySellVolume({
+    pair: 'BTCUSD',
+    contractType: 'PERPETUAL',
+    period: '5m',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| pair | string | YES |  |
+| contractType | enum | YES |  |
+| period | enum | YES |  |
+| limit | number | NO | Maximum number of records to return. |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "takerBuyVolValue": "0.5041",
+    "contractType": "PERPETUAL",
+    "takerSellVol": "30313",
+    "takerSellVolValue": "0.6320",
+    "takerBuyVol": "24181",
+    "pair": "BTCUSD",
+    "timestamp": 1796892000000
+  },
+  {
+    "takerBuyVolValue": "0.7933",
+    "contractType": "PERPETUAL",
+    "takerSellVol": "33374",
+    "takerSellVolValue": "0.6981",
+    "takerBuyVol": "37951",
+    "pair": "BTCUSD",
+    "timestamp": 1796892300000
+  }
+]
+```
+
+</details>
+
+#### deliveryBasis
+
+Basis. Calls `GET /futures/data/basis`.
+
+```js
+console.log(
+  await client.deliveryBasis({
+    pair: 'BTCUSD',
+    contractType: 'PERPETUAL',
+    period: '5m',
+    limit: 2,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| pair | string | YES | Pair. |
+| contractType | enum | YES | Contract type. |
+| period | enum | YES | Period interval. |
+| limit | number | NO | Maximum number of records to return. |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "indexPrice": "47997.33874742",
+    "contractType": "PERPETUAL",
+    "basisRate": "-0.0005",
+    "futuresPrice": "47973.5",
+    "annualizedBasisRate": "",
+    "basis": "-23.83874742",
+    "pair": "BTCUSD",
+    "timestamp": 1796892300000
+  },
+  {
+    "indexPrice": "47697.25077714",
+    "contractType": "PERPETUAL",
+    "basisRate": "-0.0004",
+    "futuresPrice": "47676.0",
+    "annualizedBasisRate": "",
+    "basis": "-21.25077714",
+    "pair": "BTCUSD",
+    "timestamp": 1796892600000
+  }
+]
+```
+
+</details>
+
+#### deliveryConstituents
+
+Query Index Price Constituents. Calls `GET /dapi/v1/constituents`.
+
+```js
+console.log(
+  await client.deliveryConstituents({
+    symbol: 'BTCUSD',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES | Symbol |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSD",
+  "time": 1796892750534,
+  "constituents": [
+    {
+      "exchange": "binance_cross",
+      "symbol": "BTCUSDT*uindex(USDTUSD)",
+      "price": "47676.78341854",
+      "weight": "0.17142857"
+    },
+    {
+      "exchange": "okex",
+      "symbol": "BTC-USDT*uindex(USDTUSD)",
+      "price": "47677.84290839",
+      "weight": "0.17142857"
+    },
+    {
+      "exchange": "bitfinex",
+      "symbol": "BTCUSD",
+      "price": "47815.00000000",
+      "weight": "0.08571429"
+    },
+    {
+      "exchange": "coinbase",
+      "symbol": "BTC-USD",
+      "price": "47674.32000000",
+      "weight": "0.17142857"
+    },
+    {
+      "exchange": "gateio",
+      "symbol": "BTC_USDT*uindex(USDTUSD)",
+      "price": "47676.84338967",
+      "weight": "0.05714286"
+    },
+    {
+      "exchange": "mexc",
+      "symbol": "BTCUSDT*uindex(USDTUSD)",
+      "price": "47706.25922581",
+      "weight": "0.08571429"
+    },
+  // ...
+```
+
+</details>
+
 ### Authenticated REST Endpoints
 
 Note that for all authenticated endpoints, you can pass an extra parameter
@@ -1480,6 +3366,8 @@ Same API as above, but does not return any output on success.
 #### orderOco
 
 Creates a new OCO order.
+
+> Binance has deprecated `POST /api/v3/order/oco`. Prefer [orderListOco](#orderlistoco), which uses `POST /api/v3/orderList/oco`.
 
 ```js
 console.log(
@@ -2855,6 +4743,1046 @@ console.log(await client.apiPermission())
 
 </details>
 
+#### orderListOco
+
+New Order list - OCO. Calls `POST /api/v3/orderList/oco`.
+
+```js
+console.log(
+  await client.orderListOco({
+    symbol: 'BTCUSDT',
+    side: 'SELL',
+    quantity: '0.001',
+    aboveType: 'LIMIT_MAKER',
+    abovePrice: '150000',
+    belowType: 'STOP_LOSS_LIMIT',
+    belowStopPrice: '50000',
+    belowPrice: '49000',
+    belowTimeInForce: 'GTC',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| side | enum | YES |  |
+| quantity | number | YES | Quantity for both orders of the order list. |
+| aboveType | enum | YES |  |
+| belowType | enum | YES | Supported values: `STOP_LOSS`, `STOP_LOSS_LIMIT`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT` |
+| listClientOrderId | string | NO | Arbitrary unique ID among open order lists. Automatically generated if not sent. A new order list with the same `listClientOrderId` is accepted only when the previous one is filled or completely expired. `listClientOr... |
+| aboveClientOrderId | string | NO | Arbitrary unique ID among open orders for the above order. Automatically generated if not sent. |
+| aboveIcebergQty | number | NO | Note that this can only be used if `aboveTimeInForce` is `GTC`. |
+| abovePrice | number | NO | Can be used if `aboveType` is `STOP_LOSS_LIMIT`, `LIMIT_MAKER`, or `TAKE_PROFIT_LIMIT` to specify the limit price. |
+| aboveStopPrice | number | NO | Can be used if `aboveType` is `STOP_LOSS`, `STOP_LOSS_LIMIT`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT`. Either `aboveStopPrice` or `aboveTrailingDelta` or both, must be specified. |
+| aboveTrailingDelta | number | NO | See Trailing Stop order FAQ |
+| aboveTimeInForce | enum | NO | Required if `aboveType` is `STOP_LOSS_LIMIT` or `TAKE_PROFIT_LIMIT`. |
+| aboveStrategyId | number | NO | Arbitrary numeric value identifying the above order within an order strategy. |
+| aboveStrategyType | number | NO | Arbitrary numeric value identifying the above order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| abovePegPriceType | enum | NO | `PRIMARY_PEG` or `MARKET_PEG`. See Pegged Orders |
+| abovePegOffsetType | enum | NO |  |
+| abovePegOffsetValue | number | NO |  |
+| belowClientOrderId | string | NO | Arbitrary unique ID among open orders for the below order. Automatically generated if not sent. |
+| belowIcebergQty | number | NO | Note that this can only be used if `belowTimeInForce` is `GTC`. |
+| belowPrice | number | NO | Can be used if `belowType` is `STOP_LOSS_LIMIT`, `LIMIT_MAKER`, or `TAKE_PROFIT_LIMIT` to specify the limit price. |
+| belowStopPrice | number | NO | Can be used if `belowType` is `STOP_LOSS`, `STOP_LOSS_LIMIT`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT`. Either `belowStopPrice` or `belowTrailingDelta` or both, must be specified. |
+| belowTrailingDelta | number | NO | See Trailing Stop order FAQ |
+| belowTimeInForce | enum | NO | Required if `belowType` is `STOP_LOSS_LIMIT` or `TAKE_PROFIT_LIMIT`. |
+| belowStrategyId | number | NO | Arbitrary numeric value identifying the below order within an order strategy. |
+| belowStrategyType | number | NO | Arbitrary numeric value identifying the below order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| belowPegPriceType | enum | NO | See Pegged Orders |
+| belowPegOffsetType | enum | NO |  |
+| belowPegOffsetValue | number | NO |  |
+| newOrderRespType | enum | NO | Select response format: `ACK`, `RESULT`, `FULL`. |
+| selfTradePreventionMode | enum | NO | The allowed enums is dependent on what is configured on the symbol. Supported values: STP Modes |
+| aboveQuoteNotionalLimit | number | NO | Quote notional limit for the above order (only for orders on the BUY side). See Quote Notional Limit. |
+| belowQuoteNotionalLimit | number | NO | Quote notional limit for the below order (only for orders on the BUY side). See Quote Notional Limit. |
+| recvWindow | number | NO | The value cannot be greater than `60000`. Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "orderListId": 4965750,
+  "contingencyType": "OCO",
+  "listStatusType": "EXEC_STARTED",
+  "listOrderStatus": "EXECUTING",
+  "listClientOrderId": "x-TKT5PX2F62e9bf4c12fa412ba40026",
+  "transactionTime": 1796892865545,
+  "symbol": "BTCUSDT",
+  "orders": [
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168575600,
+      "clientOrderId": "BsKkWdhBLWbn2cSWqz986D"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168575601,
+      "clientOrderId": "spF0uWl7NDEhcKXIekesQ8"
+    }
+  ],
+  "orderReports": [
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168575600,
+      "orderListId": 4965750,
+      "clientOrderId": "BsKkWdhBLWbn2cSWqz986D",
+      "transactTime": 1796892865545,
+      "price": "42394.83000000",
+      "origQty": "0.00100000",
+      "executedQty": "0.00000000",
+      "origQuoteOrderQty": "0.00000000",
+      "cummulativeQuoteQty": "0.00000000",
+      "status": "NEW",
+      "timeInForce": "GTC",
+      "type": "STOP_LOSS_LIMIT",
+      "side": "SELL",
+      "stopPrice": "42871.18000000",
+      "workingTime": -1,
+      "selfTradePreventionMode": "EXPIRE_MAKER"
+    },
+  // ...
+```
+
+</details>
+
+#### orderListOto
+
+New Order list - OTO. Calls `POST /api/v3/orderList/oto`.
+
+```js
+console.log(
+  await client.orderListOto({
+    symbol: 'BTCUSDT',
+    workingType: 'LIMIT',
+    workingSide: 'BUY',
+    workingPrice: '50000',
+    workingQuantity: '0.001',
+    workingTimeInForce: 'GTC',
+    pendingType: 'LIMIT',
+    pendingSide: 'SELL',
+    pendingPrice: '150000',
+    pendingQuantity: '0.001',
+    pendingTimeInForce: 'GTC',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| workingType | enum | YES | Supported values: `LIMIT`, `LIMIT_MAKER` |
+| workingSide | enum | YES | Supported values: Order Side |
+| workingPrice | number | YES |  |
+| workingQuantity | number | YES | Sets the quantity for the working order. |
+| pendingType | enum | YES | Supported values: Order Types. Note that `MARKET` orders using `quoteOrderQty` are not supported. |
+| pendingSide | enum | YES | Supported values: Order Side |
+| pendingQuantity | number | YES | Sets the quantity for the pending order. |
+| listClientOrderId | string | NO | Arbitrary unique ID among open order lists. Automatically generated if not sent. A new order list with the same `listClientOrderId` is accepted only when the previous one is filled or completely expired. `listClientOr... |
+| newOrderRespType | enum | NO | Format of the JSON response. Supported values: Order Response Type |
+| selfTradePreventionMode | enum | NO | The allowed enums is dependent on what is configured on the symbol. Supported values: STP Modes |
+| workingClientOrderId | string | NO | Arbitrary unique ID among open orders for the working order. Automatically generated if not sent. |
+| workingIcebergQty | number | NO | This can only be used if `workingTimeInForce` is `GTC`, or if `workingType` is `LIMIT_MAKER`. |
+| workingTimeInForce | enum | NO | Supported values: Time In Force |
+| workingStrategyId | number | NO | Arbitrary numeric value identifying the working order within an order strategy. |
+| workingStrategyType | number | NO | Arbitrary numeric value identifying the working order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| workingPegPriceType | enum | NO | See Pegged Orders |
+| workingPegOffsetType | enum | NO |  |
+| workingPegOffsetValue | number | NO |  |
+| pendingClientOrderId | string | NO | Arbitrary unique ID among open orders for the pending order. Automatically generated if not sent. |
+| pendingPrice | number | NO |  |
+| pendingStopPrice | number | NO |  |
+| pendingTrailingDelta | number | NO |  |
+| pendingIcebergQty | number | NO | This can only be used if `pendingTimeInForce` is `GTC` or if `pendingType` is `LIMIT_MAKER`. |
+| pendingTimeInForce | enum | NO | Supported values: Time In Force |
+| pendingStrategyId | number | NO | Arbitrary numeric value identifying the pending order within an order strategy. |
+| pendingStrategyType | number | NO | Arbitrary numeric value identifying the pending order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| pendingPegPriceType | enum | NO | See Pegged Orders |
+| pendingPegOffsetType | enum | NO |  |
+| pendingPegOffsetValue | number | NO |  |
+| workingQuoteNotionalLimit | number | NO | Quote notional limit for the working order (only for orders on the BUY side). See Quote Notional Limit. |
+| pendingQuoteNotionalLimit | number | NO | Quote notional limit for the pending order (only for orders on the BUY side). See Quote Notional Limit. |
+| recvWindow | number | NO | The value cannot be greater than `60000`. Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "orderListId": 4965751,
+  "contingencyType": "OTO",
+  "listStatusType": "EXEC_STARTED",
+  "listOrderStatus": "EXECUTING",
+  "listClientOrderId": "x-TKT5PX2Fb55c3b04cdfe49b5b2f063",
+  "transactionTime": 1796892866717,
+  "symbol": "BTCUSDT",
+  "orders": [
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168578786,
+      "clientOrderId": "SpnMBfmwAnTibBmOgHXnAm"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168578787,
+      "clientOrderId": "AsY99aLyKdbK8tK04dHQkX"
+    }
+  ],
+  "orderReports": [
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168578786,
+      "orderListId": 4965751,
+      "clientOrderId": "SpnMBfmwAnTibBmOgHXnAm",
+      "transactTime": 1796892866717,
+      "price": "42871.18000000",
+      "origQty": "0.00100000",
+      "executedQty": "0.00000000",
+      "origQuoteOrderQty": "0.00000000",
+      "cummulativeQuoteQty": "0.00000000",
+      "status": "NEW",
+      "timeInForce": "GTC",
+      "type": "LIMIT",
+      "side": "BUY",
+      "workingTime": 1796892866717,
+      "selfTradePreventionMode": "EXPIRE_MAKER"
+    },
+    {
+  // ...
+```
+
+</details>
+
+#### orderListOtoco
+
+New Order list - OTOCO. Calls `POST /api/v3/orderList/otoco`.
+
+```js
+console.log(
+  await client.orderListOtoco({
+    symbol: 'BTCUSDT',
+    workingType: 'LIMIT',
+    workingSide: 'BUY',
+    workingPrice: '50000',
+    workingQuantity: '0.001',
+    workingTimeInForce: 'GTC',
+    pendingSide: 'SELL',
+    pendingQuantity: '0.001',
+    pendingAboveType: 'LIMIT_MAKER',
+    pendingAbovePrice: '150000',
+    pendingBelowType: 'STOP_LOSS_LIMIT',
+    pendingBelowStopPrice: '45000',
+    pendingBelowPrice: '44000',
+    pendingBelowTimeInForce: 'GTC',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| workingType | enum | YES | Supported values: `LIMIT`, `LIMIT_MAKER` |
+| workingSide | enum | YES | Supported values: Order Side |
+| workingPrice | number | YES |  |
+| workingQuantity | number | YES | Sets the quantity for the working order. |
+| pendingSide | enum | YES | Supported values: Order Side |
+| pendingQuantity | number | YES | Sets the quantity for the pending orders. |
+| pendingAboveType | enum | YES | Supported values: `STOP_LOSS_LIMIT`, `STOP_LOSS`, `LIMIT_MAKER`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT` |
+| listClientOrderId | string | NO | Arbitrary unique ID among open order lists. Automatically generated if not sent. A new order list with the same `listClientOrderId` is accepted only when the previous one is filled or completely expired. `listClientOr... |
+| newOrderRespType | enum | NO | Format of the JSON response. Supported values: Order Response Type |
+| selfTradePreventionMode | enum | NO | The allowed enums is dependent on what is configured on the symbol. Supported values: STP Modes |
+| workingClientOrderId | string | NO | Arbitrary unique ID among open orders for the working order. Automatically generated if not sent. |
+| workingIcebergQty | number | NO | This can only be used if `workingTimeInForce` is `GTC`, or if `workingType` is `LIMIT_MAKER`. |
+| workingTimeInForce | enum | NO | Supported values: Time In Force |
+| workingStrategyId | number | NO | Arbitrary numeric value identifying the working order within an order strategy. |
+| workingStrategyType | number | NO | Arbitrary numeric value identifying the working order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| workingPegPriceType | enum | NO | See Pegged Orders |
+| workingPegOffsetType | enum | NO |  |
+| workingPegOffsetValue | number | NO |  |
+| pendingAboveClientOrderId | string | NO | Arbitrary unique ID among open orders for the pending above order. Automatically generated if not sent. |
+| pendingAbovePrice | number | NO | Can be used if `pendingAboveType` is `STOP_LOSS_LIMIT`, `LIMIT_MAKER`, or `TAKE_PROFIT_LIMIT` to specify the limit price. |
+| pendingAboveStopPrice | number | NO | Can be used if `pendingAboveType` is `STOP_LOSS`, `STOP_LOSS_LIMIT`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT`. |
+| pendingAboveTrailingDelta | number | NO | See Trailing Stop order FAQ |
+| pendingAboveIcebergQty | number | NO | This can only be used if `pendingAboveTimeInForce` is `GTC` or if `pendingAboveType` is `LIMIT_MAKER`. |
+| pendingAboveTimeInForce | enum | NO | Required if `pendingAboveType` is `STOP_LOSS_LIMIT` or `TAKE_PROFIT_LIMIT`. |
+| pendingAboveStrategyId | number | NO | Arbitrary numeric value identifying the pending above order within an order strategy. |
+| pendingAboveStrategyType | number | NO | Arbitrary numeric value identifying the pending above order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| pendingAbovePegPriceType | enum | NO | See Pegged Orders |
+| pendingAbovePegOffsetType | enum | NO |  |
+| pendingAbovePegOffsetValue | number | NO |  |
+| pendingBelowType | enum | NO | Supported values: `STOP_LOSS`, `STOP_LOSS_LIMIT`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT` |
+| pendingBelowClientOrderId | string | NO | Arbitrary unique ID among open orders for the pending below order. Automatically generated if not sent. |
+| pendingBelowPrice | number | NO | Can be used if `pendingBelowType` is `STOP_LOSS_LIMIT` or `TAKE_PROFIT_LIMIT` to specify the limit price. |
+| pendingBelowStopPrice | number | NO | Can be used if `pendingBelowType` is `STOP_LOSS`, `STOP_LOSS_LIMIT`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT`. Either `pendingBelowStopPrice` or `pendingBelowTrailingDelta` or both, must be specified. |
+| pendingBelowTrailingDelta | number | NO | See Trailing Stop order FAQ |
+| pendingBelowIcebergQty | number | NO | This can only be used if `pendingBelowTimeInForce` is `GTC`, or if `pendingBelowType` is `LIMIT_MAKER`. |
+| pendingBelowTimeInForce | enum | NO | Required if `pendingBelowType` is `STOP_LOSS_LIMIT` or `TAKE_PROFIT_LIMIT`. |
+| pendingBelowStrategyId | number | NO | Arbitrary numeric value identifying the pending below order within an order strategy. |
+| pendingBelowStrategyType | number | NO | Arbitrary numeric value identifying the pending below order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| pendingBelowPegPriceType | enum | NO | See Pegged Orders |
+| pendingBelowPegOffsetType | enum | NO |  |
+| pendingBelowPegOffsetValue | number | NO |  |
+| workingQuoteNotionalLimit | number | NO | Quote notional limit for the working order (only for orders on the BUY side). See Quote Notional Limit. |
+| pendingAboveQuoteNotionalLimit | number | NO | Quote notional limit for the pending above order (only for orders on the BUY side). See Quote Notional Limit. |
+| pendingBelowQuoteNotionalLimit | number | NO | Quote notional limit for the pending below order (only for orders on the BUY side). See Quote Notional Limit. |
+| recvWindow | number | NO | The value cannot be greater than `60000`. Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "orderListId": 4965752,
+  "contingencyType": "OTO",
+  "listStatusType": "EXEC_STARTED",
+  "listOrderStatus": "EXECUTING",
+  "listClientOrderId": "x-TKT5PX2F856016a9df6a4b73b1db7a",
+  "transactionTime": 1796892867441,
+  "symbol": "BTCUSDT",
+  "orders": [
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168582017,
+      "clientOrderId": "C1bde208IQrwWdNeBNoHP5"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168582018,
+      "clientOrderId": "Y2aqkXpGqpBSj8DqeaDDh5"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168582019,
+      "clientOrderId": "B7fPGNQGySy5WpfuHIjjAv"
+    }
+  ],
+  "orderReports": [
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168582017,
+      "orderListId": 4965752,
+      "clientOrderId": "C1bde208IQrwWdNeBNoHP5",
+      "transactTime": 1796892867441,
+      "price": "42871.18000000",
+      "origQty": "0.00100000",
+      "executedQty": "0.00000000",
+      "origQuoteOrderQty": "0.00000000",
+      "cummulativeQuoteQty": "0.00000000",
+      "status": "NEW",
+      "timeInForce": "GTC",
+      "type": "LIMIT",
+  // ...
+```
+
+</details>
+
+#### orderListOpo
+
+New Order List - OPO. Calls `POST /api/v3/orderList/opo`.
+
+```js
+console.log(
+  await client.orderListOpo({
+    symbol: 'BTCUSDT',
+    workingType: 'LIMIT',
+    workingSide: 'BUY',
+    workingPrice: '50000',
+    workingQuantity: '0.001',
+    workingTimeInForce: 'GTC',
+    pendingType: 'LIMIT',
+    pendingSide: 'SELL',
+    pendingPrice: '150000',
+    pendingTimeInForce: 'GTC',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| workingType | enum | YES | Supported values: `LIMIT`, `LIMIT_MAKER` |
+| workingSide | enum | YES | Supported values: Order Side |
+| workingPrice | number | YES | Price for the working order. |
+| workingQuantity | number | YES | Sets the quantity for the working order. |
+| pendingType | enum | YES | Supported values: Order Types. Note that `MARKET` orders using `quoteOrderQty` are not supported. |
+| pendingSide | enum | YES | Supported values: Order Side |
+| listClientOrderId | string | NO | Arbitrary unique ID among open order lists. Automatically generated if not sent. A new order list with the same `listClientOrderId` is accepted only when the previous one is filled or completely expired. `listClientOr... |
+| newOrderRespType | enum | NO | Format of the JSON response. Supported values: Order Response Type |
+| selfTradePreventionMode | enum | NO | The allowed enums is dependent on what is configured on the symbol. Supported values: STP Modes |
+| workingClientOrderId | string | NO | Arbitrary unique ID among open orders for the working order. Automatically generated if not sent. |
+| workingIcebergQty | number | NO | This can only be used if `workingTimeInForce` is `GTC`, or if `workingType` is `LIMIT_MAKER`. |
+| workingTimeInForce | enum | NO | Supported values: Time In Force |
+| workingStrategyId | number | NO | Arbitrary numeric value identifying the working order within an order strategy. |
+| workingStrategyType | number | NO | Arbitrary numeric value identifying the working order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| workingPegPriceType | enum | NO | See Pegged Orders |
+| workingPegOffsetType | enum | NO |  |
+| workingPegOffsetValue | number | NO |  |
+| pendingClientOrderId | string | NO | Arbitrary unique ID among open orders for the pending order. Automatically generated if not sent. |
+| pendingPrice | number | NO | Price for the pending order. |
+| pendingStopPrice | number | NO | Stop price for the pending order. |
+| pendingTrailingDelta | number | NO | Trailing delta for the pending order. |
+| pendingIcebergQty | number | NO | This can only be used if `pendingTimeInForce` is `GTC` or if `pendingType` is `LIMIT_MAKER`. |
+| pendingTimeInForce | enum | NO | Supported values: Time In Force |
+| pendingStrategyId | number | NO | Arbitrary numeric value identifying the pending order within an order strategy. |
+| pendingStrategyType | number | NO | Arbitrary numeric value identifying the pending order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| pendingPegPriceType | enum | NO | See Pegged Orders |
+| pendingPegOffsetType | enum | NO |  |
+| pendingPegOffsetValue | number | NO |  |
+| workingQuoteNotionalLimit | number | NO | Quote notional limit for the working LIMIT order on the BUY side. See Quote Notional Limit. |
+| recvWindow | number | NO | Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "orderListId": 4965753,
+  "contingencyType": "OTO",
+  "listStatusType": "EXEC_STARTED",
+  "listOrderStatus": "EXECUTING",
+  "listClientOrderId": "x-TKT5PX2F026f663043194a468ae1c2",
+  "transactionTime": 1796892868234,
+  "symbol": "BTCUSDT",
+  "orders": [
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168585470,
+      "clientOrderId": "9Vn71ti12g0ZDSiHpTbrXp"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168585471,
+      "clientOrderId": "3CsKTPJrBXOVxIRMqT4Ppc"
+    }
+  ],
+  "orderReports": [
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168585470,
+      "orderListId": 4965753,
+      "clientOrderId": "9Vn71ti12g0ZDSiHpTbrXp",
+      "transactTime": 1796892868234,
+      "price": "42871.18000000",
+      "origQty": "0.00100000",
+      "executedQty": "0.00000000",
+      "origQuoteOrderQty": "0.00000000",
+      "cummulativeQuoteQty": "0.00000000",
+      "status": "NEW",
+      "timeInForce": "GTC",
+      "type": "LIMIT",
+      "side": "BUY",
+      "workingTime": 1796892868234,
+      "selfTradePreventionMode": "EXPIRE_MAKER"
+    },
+    {
+  // ...
+```
+
+</details>
+
+#### orderListOpoco
+
+New Order List - OPOCO. Calls `POST /api/v3/orderList/opoco`.
+
+```js
+console.log(
+  await client.orderListOpoco({
+    symbol: 'BTCUSDT',
+    workingType: 'LIMIT',
+    workingSide: 'BUY',
+    workingPrice: '50000',
+    workingQuantity: '0.001',
+    workingTimeInForce: 'GTC',
+    pendingSide: 'SELL',
+    pendingAboveType: 'LIMIT_MAKER',
+    pendingAbovePrice: '150000',
+    pendingBelowType: 'STOP_LOSS_LIMIT',
+    pendingBelowStopPrice: '45000',
+    pendingBelowPrice: '44000',
+    pendingBelowTimeInForce: 'GTC',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| workingType | enum | YES | Supported values: `LIMIT`, `LIMIT_MAKER` |
+| workingSide | enum | YES | Supported values: Order Side |
+| workingPrice | number | YES | Price for the working order. |
+| workingQuantity | number | YES | Sets the quantity for the working order. |
+| pendingSide | enum | YES | Supported values: Order Side |
+| pendingAboveType | enum | YES | Supported values: `STOP_LOSS_LIMIT`, `STOP_LOSS`, `LIMIT_MAKER`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT` |
+| listClientOrderId | string | NO | Arbitrary unique ID among open order lists. Automatically generated if not sent. A new order list with the same `listClientOrderId` is accepted only when the previous one is filled or completely expired. `listClientOr... |
+| newOrderRespType | enum | NO | Format of the JSON response. Supported values: Order Response Type |
+| selfTradePreventionMode | enum | NO | The allowed enums is dependent on what is configured on the symbol. Supported values: STP Modes |
+| workingClientOrderId | string | NO | Arbitrary unique ID among open orders for the working order. Automatically generated if not sent. |
+| workingIcebergQty | number | NO | This can only be used if `workingTimeInForce` is `GTC`, or if `workingType` is `LIMIT_MAKER`. |
+| workingTimeInForce | enum | NO | Supported values: Time In Force |
+| workingStrategyId | number | NO | Arbitrary numeric value identifying the working order within an order strategy. |
+| workingStrategyType | number | NO | Arbitrary numeric value identifying the working order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| workingPegPriceType | enum | NO | See Pegged Orders |
+| workingPegOffsetType | enum | NO | See Pegged Orders |
+| workingPegOffsetValue | number | NO | Price level for pegging (max: 100). See Pegged Orders |
+| pendingAboveClientOrderId | string | NO | Arbitrary unique ID among open orders for the pending above order. Automatically generated if not sent. |
+| pendingAbovePrice | number | NO | Can be used if `pendingAboveType` is `STOP_LOSS_LIMIT`, `LIMIT_MAKER`, or `TAKE_PROFIT_LIMIT` to specify the limit price. |
+| pendingAboveStopPrice | number | NO | Can be used if `pendingAboveType` is `STOP_LOSS`, `STOP_LOSS_LIMIT`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT`. |
+| pendingAboveTrailingDelta | number | NO | See Trailing Stop order FAQ |
+| pendingAboveIcebergQty | number | NO | This can only be used if `pendingAboveTimeInForce` is `GTC` or `pendingAboveType` is `LIMIT_MAKER`. |
+| pendingAboveTimeInForce | enum | NO | Required if `pendingAboveType` is `STOP_LOSS_LIMIT` or `TAKE_PROFIT_LIMIT`. |
+| pendingAboveStrategyId | number | NO | Arbitrary numeric value identifying the pending above order within an order strategy. |
+| pendingAboveStrategyType | number | NO | Arbitrary numeric value identifying the pending above order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| pendingAbovePegPriceType | enum | NO | See Pegged Orders |
+| pendingAbovePegOffsetType | enum | NO | See Pegged Orders |
+| pendingAbovePegOffsetValue | number | NO | Price level for pegging (max: 100). See Pegged Orders |
+| pendingBelowType | enum | NO | Supported values: `STOP_LOSS`, `STOP_LOSS_LIMIT`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT` |
+| pendingBelowClientOrderId | string | NO | Arbitrary unique ID among open orders for the pending below order. Automatically generated if not sent. |
+| pendingBelowPrice | number | NO | Can be used if `pendingBelowType` is `STOP_LOSS_LIMIT` or `TAKE_PROFIT_LIMIT` to specify the limit price. |
+| pendingBelowStopPrice | number | NO | Can be used if `pendingBelowType` is `STOP_LOSS`, `STOP_LOSS_LIMIT`, `TAKE_PROFIT`, `TAKE_PROFIT_LIMIT`. Either `pendingBelowStopPrice` or `pendingBelowTrailingDelta` or both, must be specified. |
+| pendingBelowTrailingDelta | number | NO | See Trailing Stop order FAQ |
+| pendingBelowIcebergQty | number | NO | This can only be used if `pendingBelowTimeInForce` is `GTC` or `pendingBelowType` is `LIMIT_MAKER`. |
+| pendingBelowTimeInForce | enum | NO | Supported values: Time In Force |
+| pendingBelowStrategyId | number | NO | Arbitrary numeric value identifying the pending below order within an order strategy. |
+| pendingBelowStrategyType | number | NO | Arbitrary numeric value identifying the pending below order strategy. Values smaller than `1000000` are reserved and cannot be used. |
+| pendingBelowPegPriceType | enum | NO | See Pegged Orders |
+| pendingBelowPegOffsetType | enum | NO |  |
+| pendingBelowPegOffsetValue | number | NO |  |
+| workingQuoteNotionalLimit | number | NO | Quote notional limit for the working LIMIT order on the BUY side. See Quote Notional Limit. |
+| recvWindow | number | NO | The value cannot be greater than `60000`. Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "orderListId": 4965754,
+  "contingencyType": "OTO",
+  "listStatusType": "EXEC_STARTED",
+  "listOrderStatus": "EXECUTING",
+  "listClientOrderId": "x-TKT5PX2Fb416e0ee99be41eb9eb452",
+  "transactionTime": 1796892868915,
+  "symbol": "BTCUSDT",
+  "orders": [
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168585497,
+      "clientOrderId": "aCw26KxyIWHQFpMbCVyTDx"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168585498,
+      "clientOrderId": "5OmZF4m6jI7lA0vnGWKwvA"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168585499,
+      "clientOrderId": "SirQaFgVxzWl0Bjas22ONk"
+    }
+  ],
+  "orderReports": [
+    {
+      "symbol": "BTCUSDT",
+      "orderId": 90168585497,
+      "orderListId": 4965754,
+      "clientOrderId": "aCw26KxyIWHQFpMbCVyTDx",
+      "transactTime": 1796892868915,
+      "price": "42871.18000000",
+      "origQty": "0.00100000",
+      "executedQty": "0.00000000",
+      "origQuoteOrderQty": "0.00000000",
+      "cummulativeQuoteQty": "0.00000000",
+      "status": "NEW",
+      "timeInForce": "GTC",
+      "type": "LIMIT",
+  // ...
+```
+
+</details>
+
+#### sorOrder
+
+New order using SOR. Calls `POST /api/v3/sor/order`.
+
+```js
+console.log(
+  await client.sorOrder({
+    symbol: 'BTCUSDT',
+    side: 'BUY',
+    type: 'LIMIT',
+    quantity: '0.001',
+    price: '50000',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| side | enum | YES |  |
+| type | enum | YES |  |
+| quantity | number | YES |  |
+| timeInForce | enum | NO |  |
+| price | number | NO |  |
+| newClientOrderId | string | NO | A unique id among open orders. Automatically generated if not sent.<br/> Orders with the same `newClientOrderID` can be accepted only when the previous one is filled, otherwise the order will be rejected. |
+| strategyId | number | NO |  |
+| strategyType | number | NO | The value cannot be less than `1000000`. |
+| icebergQty | number | NO | Used with `LIMIT` to create an iceberg order. |
+| newOrderRespType | enum | NO | Set the response JSON. `ACK`, `RESULT`, or `FULL`. Default to `FULL` |
+| selfTradePreventionMode | enum | NO | The allowed enums is dependent on what is configured on the symbol. The possible supported values are: STP Modes. |
+| recvWindow | number | NO | The value cannot be greater than `60000`. Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+#### sorOrderTest
+
+Test new order using SOR. Calls `POST /api/v3/sor/order/test`.
+
+```js
+console.log(
+  await client.sorOrderTest({
+    symbol: 'BTCUSDT',
+    side: 'BUY',
+    type: 'LIMIT',
+    quantity: '0.001',
+    price: '50000',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| side | enum | YES | Please see Enums for supported values. |
+| type | enum | YES | Please see Enums for supported values. |
+| quantity | number | YES |  |
+| computeCommissionRates | boolean | NO |  |
+| timeInForce | enum | NO | Please see Enums for supported values. |
+| price | number | NO |  |
+| newClientOrderId | string | NO | A unique id among open orders. Automatically generated if not sent. Orders with the same `newClientOrderID` can be accepted only when the previous one is filled, otherwise the order will be rejected. |
+| strategyId | number | NO |  |
+| strategyType | number | NO | The value cannot be less than `1000000`. |
+| icebergQty | number | NO | Used with `LIMIT` to create an iceberg order. |
+| newOrderRespType | enum | NO | Set the response JSON. `ACK`, `RESULT`, or `FULL`. Default to `FULL`. |
+| selfTradePreventionMode | enum | NO | The allowed enums is dependent on what is configured on the symbol. Supported values: STP Modes |
+| recvWindow | number | NO | The value cannot be greater than `60000`. Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+#### orderAmendKeepPriority
+
+Order Amend Keep Priority. Calls `PUT /api/v3/order/amend/keepPriority`.
+
+```js
+console.log(
+  await client.orderAmendKeepPriority({
+    symbol: 'BTCUSDT',
+    orderId: 12345,
+    newQty: '0.001',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| newQty | number | YES | `newQty` must be greater than 0 and less than the order's quantity. |
+| orderId | number | NO | `orderId` or `origClientOrderId` must be sent |
+| origClientOrderId | string | NO | `orderId` or `origClientOrderId` must be sent |
+| newClientOrderId | string | NO | The new client order ID for the order after being amended. If not sent, one will be randomly generated. It is possible to reuse the current clientOrderId by sending it as the `newClientOrderId`. |
+| recvWindow | number | NO | The value cannot be greater than `60000`. Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "transactTime": 1796892870013,
+  "executionId": 181289689108,
+  "amendedOrder": {
+    "symbol": "BTCUSDT",
+    "orderId": 90168588775,
+    "orderListId": -1,
+    "origClientOrderId": "x-TKT5PX2F6caaecd343f847a89f8d85",
+    "clientOrderId": "63EEtReei6o1z0TlF0wkSK",
+    "price": "42871.18000000",
+    "qty": "0.00100000",
+    "executedQty": "0.00000000",
+    "preventedQty": "0.00000000",
+    "quoteOrderQty": "0.00000000",
+    "cumulativeQuoteQty": "0.00000000",
+    "status": "NEW",
+    "timeInForce": "GTC",
+    "type": "LIMIT",
+    "side": "BUY",
+    "workingTime": 1796892869680,
+    "selfTradePreventionMode": "EXPIRE_MAKER"
+  }
+}
+```
+
+</details>
+
+#### orderAmendments
+
+Query Order Amendments. Calls `GET /api/v3/order/amendments`.
+
+```js
+console.log(
+  await client.orderAmendments({
+    symbol: 'BTCUSDT',
+    orderId: 12345,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| orderId | number | YES |  |
+| fromExecutionId | number | NO |  |
+| limit | number | NO |  |
+| recvWindow | number | NO | Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "symbol": "BTCUSDT",
+    "orderId": 90168588775,
+    "executionId": 181289689108,
+    "origClientOrderId": "x-TKT5PX2F6caaecd343f847a89f8d85",
+    "newClientOrderId": "63EEtReei6o1z0TlF0wkSK",
+    "origQty": "0.00200000",
+    "newQty": "0.00100000",
+    "time": 1796892870013
+  }
+]
+```
+
+</details>
+
+#### openOrderLists
+
+Query Open Order lists. Calls `GET /api/v3/openOrderList`.
+
+```js
+console.log(
+  await client.openOrderLists(),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| recvWindow | number | NO | Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "orderListId": 4965750,
+    "contingencyType": "OCO",
+    "listStatusType": "EXEC_STARTED",
+    "listOrderStatus": "EXECUTING",
+    "listClientOrderId": "x-TKT5PX2F62e9bf4c12fa412ba40026",
+    "transactionTime": 1796892865545,
+    "symbol": "BTCUSDT",
+    "orders": [
+      {
+        "symbol": "BTCUSDT",
+        "orderId": 90168575600,
+        "clientOrderId": "BsKkWdhBLWbn2cSWqz986D"
+      },
+      {
+        "symbol": "BTCUSDT",
+        "orderId": 90168575601,
+        "clientOrderId": "spF0uWl7NDEhcKXIekesQ8"
+      }
+    ]
+  }
+]
+```
+
+</details>
+
+#### orderRateLimit
+
+Query Unfilled Order Count. Calls `GET /api/v3/rateLimit/order`.
+
+```js
+console.log(
+  await client.orderRateLimit(),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| recvWindow | number | NO | Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "rateLimitType": "ORDERS",
+    "interval": "SECOND",
+    "intervalNum": 10,
+    "limit": 100,
+    "count": 0
+  },
+  {
+    "rateLimitType": "ORDERS",
+    "interval": "DAY",
+    "intervalNum": 1,
+    "limit": 200000,
+    "count": 108
+  }
+]
+```
+
+</details>
+
+#### accountCommission
+
+Query Commission Rates. Calls `GET /api/v3/account/commission`.
+
+```js
+console.log(
+  await client.accountCommission({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "standardCommission": {
+    "maker": "0.00100000",
+    "taker": "0.00100000",
+    "buyer": "0.00000000",
+    "seller": "0.00000000"
+  },
+  "specialCommission": {
+    "maker": "0.00000000",
+    "taker": "0.00000000",
+    "buyer": "0.00000000",
+    "seller": "0.00000000"
+  },
+  "taxCommission": {
+    "maker": "0.00000000",
+    "taker": "0.00000000",
+    "buyer": "0.00000000",
+    "seller": "0.00000000"
+  },
+  "discount": {
+    "enabledForAccount": true,
+    "enabledForSymbol": true,
+    "discountAsset": "BNB",
+    "discount": "0.75000000"
+  }
+}
+```
+
+</details>
+
+#### myAllocations
+
+Query Allocations. Calls `GET /api/v3/myAllocations`.
+
+```js
+console.log(
+  await client.myAllocations({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+| fromAllocationId | number | NO |  |
+| limit | number | NO |  |
+| orderId | number | NO |  |
+| recvWindow | number | NO | Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+#### myPreventedMatches
+
+Query Prevented Matches. Calls `GET /api/v3/myPreventedMatches`.
+
+```js
+console.log(
+  await client.myPreventedMatches({
+    symbol: 'BTCUSDT',
+    orderId: 12345,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| preventedMatchId | number | NO |  |
+| orderId | number | NO |  |
+| fromPreventedMatchId | number | NO |  |
+| limit | number | NO |  |
+| recvWindow | number | NO | Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+#### myFilters
+
+Query relevant filters. Calls `GET /api/v3/myFilters`.
+
+```js
+console.log(
+  await client.myFilters({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| recvWindow | number | NO | Supports up to three decimal places of precision (e.g., 6000.346) so that microseconds may be specified. |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "exchangeFilters": [],
+  "symbolFilters": [
+    {
+      "filterType": "PRICE_FILTER",
+      "minPrice": "0.01000000",
+      "maxPrice": "1000000.00000000",
+      "tickSize": "0.01000000"
+    },
+    {
+      "filterType": "LOT_SIZE",
+      "minQty": "0.00001000",
+      "maxQty": "9000.00000000",
+      "stepSize": "0.00001000"
+    },
+    {
+      "filterType": "ICEBERG_PARTS",
+      "limit": 100
+    },
+    {
+      "filterType": "MARKET_LOT_SIZE",
+      "minQty": "0.00000000",
+      "maxQty": "184.29796995",
+      "stepSize": "0.00000000"
+    },
+    {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    },
+    {
+      "filterType": "PERCENT_PRICE_BY_SIDE",
+      "bidMultiplierUp": "1.2",
+      "bidMultiplierDown": "0.5",
+      "askMultiplierUp": "2",
+      "askMultiplierDown": "0.8",
+      "avgPriceMins": 5
+    },
+  // ...
+```
+
+</details>
+
+
+#### Wallet endpoints
+
+Each method takes a single optional payload object with the parameters listed in the Binance documentation of the underlying endpoint, and returns the raw response.
+
+| Method | Endpoint | Description | Mandatory params |
+| --- | --- | --- | --- |
+| `systemStatus` | `GET /sapi/v1/system/status` | System Status | - |
+| `accountStatus` | `GET /sapi/v1/account/status` | Account Status | - |
+| `accountApiTradingStatus` | `GET /sapi/v1/account/apiTradingStatus` | Account API Trading Status | - |
+| `walletAccountInfo` | `GET /sapi/v1/account/info` | Account info | - |
+| `enableFastWithdrawSwitch` | `POST /sapi/v1/account/enableFastWithdrawSwitch` | Enable Fast Withdraw Switch | - |
+| `disableFastWithdrawSwitch` | `POST /sapi/v1/account/disableFastWithdrawSwitch` | Disable Fast Withdraw Switch | - |
+| `userAsset` | `POST /sapi/v3/asset/getUserAsset` | User Asset | - |
+| `walletBalance` | `GET /sapi/v1/asset/wallet/balance` | Query User Wallet Balance | - |
+| `assetDividend` | `GET /sapi/v1/asset/assetDividend` | Asset Dividend Record | - |
+| `dustAssets` | `POST /sapi/v1/asset/dust-btc` | Get Assets That Can Be Converted Into BNB | - |
+| `dustConvert` | `POST /sapi/v1/asset/dust-convert/convert` | Dust Convert | asset |
+| `dustConvertibleAssets` | `POST /sapi/v1/asset/dust-convert/query-convertible-assets` | Dust Convertible Assets | targetAsset |
+| `cloudMiningHistory` | `GET /sapi/v1/asset/ledger-transfer/cloud-mining/queryByPage` | Get Cloud-Mining payment and refund history | startTime, endTime |
+| `custodyTransferHistory` | `GET /sapi/v1/asset/custody/transfer-history` | Query User Delegation History(For Master Account) | email, startTime, endTime |
+| `spotOpenSymbolList` | `GET /sapi/v1/spot/open-symbol-list` | Get Open Symbol List | - |
+| `spotAssetTags` | `GET /sapi/v1/spot/asset/tags` | Get Spot Asset Tags | - |
+| `spotDelistSchedule` | `GET /sapi/v1/spot/delist-schedule` | Get Spot Delist Schedule | - |
+| `depositAddressList` | `GET /sapi/v1/capital/deposit/address/list` | Fetch deposit address list with network | coin |
+| `withdrawAddressList` | `GET /sapi/v1/capital/withdraw/address/list` | Fetch withdraw address list | - |
+| `withdrawQuota` | `GET /sapi/v1/capital/withdraw/quota` | Fetch withdraw quota | - |
+| `depositCreditApply` | `POST /sapi/v1/capital/deposit/credit-apply` | One click arrival deposit apply (for expired address deposit) | - |
+| `addressVerifyList` | `GET /sapi/v1/addressVerify/list` | Fetch address verification list | - |
+| `travelRuleWithdraw` | `POST /sapi/v1/localentity/withdraw/apply` | Withdraw Travel Rule | coin, address, amount, questionnaire |
+| `travelRuleWithdrawHistory` | `GET /sapi/v1/localentity/withdraw/history` | Withdraw History Travel Rule (supporting network) | - |
+| `travelRuleWithdrawHistoryV2` | `GET /sapi/v2/localentity/withdraw/history` | Withdraw History V2 (for local entities that require travel rule) (supporting network) | - |
+| `travelRuleDepositHistory` | `GET /sapi/v1/localentity/deposit/history` | Deposit History Travel Rule (for local entities that required travel rule) (supporting network) | - |
+| `travelRuleDepositHistoryV2` | `GET /sapi/v2/localentity/deposit/history` | Deposit History V2 (for local entities that required travel rule) (supporting network) | - |
+| `travelRuleDepositProvideInfo` | `PUT /sapi/v1/localentity/deposit/provide-info` | Submit Deposit Questionnaire (For local entities that require travel rule) (supporting network) | tranId, questionnaire |
+| `travelRuleDepositProvideInfoV2` | `PUT /sapi/v2/localentity/deposit/provide-info` | Submit Deposit Questionnaire V2 (For local entities that require travel rule) (supporting network) | depositId, questionnaire |
+| `travelRuleBrokerWithdraw` | `POST /sapi/v1/localentity/broker/withdraw/apply` | Broker Withdraw (for brokers of local entities that require travel rule) | address, coin, amount, withdrawOrderId, questionnaire, originatorPii |
+| `travelRuleBrokerDepositProvideInfo` | `PUT /sapi/v1/localentity/broker/deposit/provide-info` | Submit Deposit Questionnaire Broker (For local entities that require travel rule) (supporting network) | subAccountId, depositId, questionnaire, beneficiaryPii |
+| `travelRuleQuestionnaireRequirements` | `GET /sapi/v1/localentity/questionnaire-requirements` | Check Questionnaire Requirements (for local entities that require travel rule) (supporting network) | - |
+| `travelRuleVaspList` | `GET /sapi/v1/localentity/vasp` | VASP list (for local entities that require travel rule) (supporting network) | - |
+| `travelRuleCountryList` | `GET /sapi/v1/localentity/country/list` | Get Country List | - |
+| `travelRuleRegionList` | `GET /sapi/v1/localentity/region/list` | Get Region List | countryCode |
+
+
+#### Convert endpoints
+
+Each method takes a single optional payload object with the parameters listed in the Binance documentation of the underlying endpoint, and returns the raw response.
+
+| Method | Endpoint | Description | Mandatory params |
+| --- | --- | --- | --- |
+| `convertExchangeInfo` | `GET /sapi/v1/convert/exchangeInfo` | List All Convert Pairs | - |
+| `convertAssetInfo` | `GET /sapi/v1/convert/assetInfo` | Query order quantity precision per asset | - |
+| `convertGetQuote` | `POST /sapi/v1/convert/getQuote` | Send Quote Request | fromAsset, toAsset |
+| `convertAcceptQuote` | `POST /sapi/v1/convert/acceptQuote` | Accept Quote | quoteId |
+| `convertOrderStatus` | `GET /sapi/v1/convert/orderStatus` | Order status | - |
+| `convertLimitPlaceOrder` | `POST /sapi/v1/convert/limit/placeOrder` | Place limit order | baseAsset, quoteAsset, limitPrice, side, expiredType |
+| `convertLimitCancelOrder` | `POST /sapi/v1/convert/limit/cancelOrder` | Cancel limit order | orderId |
+| `convertLimitOpenOrders` | `GET /sapi/v1/convert/limit/queryOpenOrders` | Query limit open orders | - |
+
+
+#### Mining endpoints
+
+Each method takes a single optional payload object with the parameters listed in the Binance documentation of the underlying endpoint, and returns the raw response.
+
+| Method | Endpoint | Description | Mandatory params |
+| --- | --- | --- | --- |
+| `miningAlgorithms` | `GET /sapi/v1/mining/pub/algoList` | Acquiring Algorithm | - |
+| `miningCoinName` | `GET /sapi/v1/mining/pub/coinList` | Acquiring CoinName | - |
+| `miningWorkerList` | `GET /sapi/v1/mining/worker/list` | Request for Miner List | algo, userName |
+| `miningDetails` | `GET /sapi/v1/mining/worker/detail` | Request for Detail Miner List | algo, userName, workerName |
+| `miningEarnings` | `GET /sapi/v1/mining/payment/list` | Earnings List | algo, userName |
+| `miningPaymentList` | `GET /sapi/v1/mining/payment/list` | Earnings List | algo, userName |
+| `miningExtraBonusList` | `GET /sapi/v1/mining/payment/other` | Extra Bonus List | algo, userName |
+| `miningAccountEarning` | `GET /sapi/v1/mining/payment/uid` | Mining Account Earning | algo |
+| `miningAccountList` | `GET /sapi/v1/mining/statistics/user/list` | Account List | algo, userName |
+| `miningHashrateResaleList` | `GET /sapi/v1/mining/hash-transfer/config/details/list` | Hashrate Resale List | - |
+| `miningHashrateResaleDetails` | `GET /sapi/v1/mining/hash-transfer/profit/details` | Hashrate Resale Detail | configId |
+
 ### Margin
 
 #### marginAccountInfo
@@ -2924,6 +5852,8 @@ console.log(await client.marginAccountInfo());
 #### marginLoan
 
 Create a loan for margin account.
+
+> Binance removed `POST /sapi/v1/margin/loan` and `POST /sapi/v1/margin/repay`. `marginLoan` and `marginRepay` now call `POST /sapi/v1/margin/borrow-repay` with `type: 'BORROW'` / `type: 'REPAY'` (`isIsolated` defaults to `'FALSE'`). Use `marginBorrowRepay` to control every parameter.
 
 ```js
 console.log(await client.marginLoan({ asset: 'BTC', amount:'0.0001' }));
@@ -3614,6 +6544,65 @@ console.log(
 ```
 </details>
 
+#### More margin endpoints
+
+Each method takes a single optional payload object with the parameters listed in the Binance documentation of the underlying endpoint, and returns the raw response.
+
+| Method | Endpoint | Description | Mandatory params |
+| --- | --- | --- | --- |
+| `marginBorrowRepay` | `POST /sapi/v1/margin/borrow-repay` | Margin account borrow/repay | asset, isIsolated, amount, type |
+| `marginBorrowRepayHistory` | `GET /sapi/v1/margin/borrow-repay` | Query borrow/repay records in Margin account | type |
+| `marginTransferHistory` | `GET /sapi/v1/margin/transfer` | Get Cross Margin Transfer History | - |
+| `marginMaxTransferable` | `GET /sapi/v1/margin/maxTransferable` | Query Max Transfer-Out Amount | asset |
+| `marginSetMaxLeverage` | `POST /sapi/v1/margin/max-leverage` | Adjust cross margin max leverage | maxLeverage |
+| `marginTradeCoeff` | `GET /sapi/v1/margin/tradeCoeff` | Get Summary of Margin account | - |
+| `marginCapitalFlowV2` | `GET /sapi/v2/margin/capital-flow` | Query Cross Isolated Margin Capital Flow V2 | - |
+| `marginCrossFeeData` | `GET /sapi/v1/margin/crossMarginData` | Query Cross Margin Fee Data | - |
+| `marginIsolatedFeeData` | `GET /sapi/v1/margin/isolatedMarginData` | Query Isolated Margin Fee Data | - |
+| `marginIsolatedAccountLimit` | `GET /sapi/v1/margin/isolated/accountLimit` | Query Enabled Isolated Margin Account Limit | - |
+| `marginIsolatedTier` | `GET /sapi/v1/margin/isolatedMarginTier` | Query Isolated Margin Tier Data | symbol |
+| `marginNextHourlyInterestRate` | `GET /sapi/v1/margin/next-hourly-interest-rate` | Get future hourly interest rate | assets, isIsolated |
+| `marginInterestRateHistory` | `GET /sapi/v1/margin/interestRateHistory` | Query Margin Interest Rate History | asset |
+| `marginAllAssets` | `GET /sapi/v1/margin/allAssets` | Get All Margin Assets | - |
+| `marginAllPairs` | `GET /sapi/v1/margin/allPairs` | Get All Cross Margin Pairs | - |
+| `marginPriceIndex` | `GET /sapi/v1/margin/priceIndex` | Query Margin PriceIndex | symbol |
+| `marginCrossCollateralRatio` | `GET /sapi/v1/margin/crossMarginCollateralRatio` | Cross margin collateral ratio | - |
+| `marginLeverageBracket` | `GET /sapi/v1/margin/leverageBracket` | Query Liability Coin Leverage Bracket in Cross Margin Pro Mode | - |
+| `marginRiskBasedLiquidationRatio` | `GET /sapi/v1/margin/risk-based-liquidation-ratio` | Get Margin Asset Risk-Based Liquidation Ratio | - |
+| `marginRestrictedAssets` | `GET /sapi/v1/margin/restricted-asset` | Get Margin Restricted Assets | - |
+| `marginAvailableInventory` | `GET /sapi/v1/margin/available-inventory` | Query Margin Available Inventory | type |
+| `marginDelistSchedule` | `GET /sapi/v1/margin/delist-schedule` | Get Delist Schedule | - |
+| `marginListSchedule` | `GET /sapi/v1/margin/list-schedule` | Get list Schedule | - |
+| `marginLimitPricePairs` | `GET /sapi/v1/margin/limit-price-pairs` | Get Limit Price Pairs | - |
+| `marginOrderOto` | `POST /sapi/v1/margin/order/oto` | Margin Account New OTO | symbol, workingType, workingSide, workingPrice, workingQuantity, workingIcebergQty, pendingType, pendingSide, pendingQuantity |
+| `marginOrderOtoco` | `POST /sapi/v1/margin/order/otoco` | Margin Account New OTOCO | symbol, workingType, workingSide, workingPrice, workingQuantity, pendingSide, pendingQuantity, pendingAboveType |
+| `marginCancelOrderOco` | `DELETE /sapi/v1/margin/orderList` | Margin Account Cancel OCO | symbol |
+| `marginAllOrdersOco` | `GET /sapi/v1/margin/allOrderList` | Query Margin Account's all OCO | - |
+| `marginOpenOrdersOco` | `GET /sapi/v1/margin/openOrderList` | Query Margin Account's Open OCO | - |
+| `marginOpenOrdersOto` | `GET /sapi/v1/margin/oto/openOrderList` | Query Margin Account's Open OTO/OTOCO Order Lists | - |
+| `marginOrderRateLimit` | `GET /sapi/v1/margin/rateLimit/order` | Query Current Margin Order Count Usage | - |
+| `marginMyPreventedMatches` | `GET /sapi/v1/margin/myPreventedMatches` | Query Prevented Matches | symbol |
+| `marginForceLiquidationRecord` | `GET /sapi/v1/margin/forceLiquidationRec` | Get Force Liquidation Record | - |
+| `marginManualLiquidation` | `POST /sapi/v1/margin/manual-liquidation` | Margin Manual Liquidation | type |
+| `marginSmallLiabilityExchangeCoins` | `GET /sapi/v1/margin/exchange-small-liability` | Get Small Liability Exchange Coin List | - |
+| `marginSmallLiabilityExchange` | `POST /sapi/v1/margin/exchange-small-liability` | Small Liability Exchange | assetNames |
+| `marginSmallLiabilityExchangeHistory` | `GET /sapi/v1/margin/exchange-small-liability-history` | Get Small Liability Exchange History | current, size |
+| `marginLiquidationLoan` | `GET /sapi/v1/margin/liquidation-loan` | Query Liquidation Loan | - |
+| `marginLiquidationLoanRepay` | `POST /sapi/v1/margin/liquidation-loan/repay` | Liquidation Loan Repay | asset, amount |
+| `marginLiquidationLoanRepayHistory` | `GET /sapi/v1/margin/liquidation-loan/repay-history` | Query Liquidation Loan Repay History | - |
+| `marginCreateSpecialKey` | `POST /sapi/v1/margin/apiKey` | Create Special Key(Low-Latency Trading) | apiName |
+| `marginGetSpecialKey` | `GET /sapi/v1/margin/apiKey` | Query Special key(Low Latency Trading) | - |
+| `marginSpecialKeyList` | `GET /sapi/v1/margin/api-key-list` | Query Special key List(Low Latency Trading) | - |
+| `marginDeleteSpecialKey` | `DELETE /sapi/v1/margin/apiKey` | Delete Special Key(Low-Latency Trading) | - |
+| `marginEditSpecialKeyIp` | `PUT /sapi/v1/margin/apiKey/ip` | Edit ip for Special Key(Low-Latency Trading) | ip |
+| `marginExitSpecialKeyMode` | `POST /sapi/v1/margin/exit-special-key-mode` | Exit Special Key Mode | - |
+| `marginGetDataStream` | `POST /sapi/v1/margin/listen-key` | Start User Data Stream | - |
+| `marginKeepDataStream` | `PUT /sapi/v1/margin/listen-key` | Keepalive User Data Stream | listenKey |
+| `marginCloseDataStream` | `DELETE /sapi/v1/margin/listen-key` | Close User Data Stream | - |
+| `marginGetDataStreamV2` | `POST /sapi/v2/margin/listen-key` | Start User Data Stream V2 | - |
+| `marginKeepDataStreamV2` | `PUT /sapi/v2/margin/listen-key` | Keepalive User Data Stream V2 | - |
+| `marginCloseDataStreamV2` | `DELETE /sapi/v2/margin/listen-key` | Close User Data Stream V2 | - |
+
 ### Portfolio Margin Endpoints
 
 Only Portfolio Margin Account is accessible to these endpoints.
@@ -3638,6 +6627,167 @@ console.log(await client.getPortfolioMarginAccountInfo())
 }
 ```
 </details>
+
+#### More portfolio margin (PM Pro) endpoints
+
+Each method takes a single optional payload object with the parameters listed in the Binance documentation of the underlying endpoint, and returns the raw response.
+
+| Method | Endpoint | Description | Mandatory params |
+| --- | --- | --- | --- |
+| `portfolioMarginSpanAccountInfo` | `GET /sapi/v2/portfolio/account` | Get Portfolio Margin Pro SPAN Account Info | - |
+| `portfolioMarginBalance` | `GET /sapi/v1/portfolio/balance` | Get Portfolio Margin Pro Account Balance | - |
+| `portfolioMarginTieredCollateralRate` | `GET /sapi/v2/portfolio/collateralRate` | Portfolio Margin Pro Tiered Collateral Rate | - |
+| `portfolioMarginRetailCollateralRate` | `GET /sapi/v2/portfolio/retail/collateralRate` | Get Portfolio Margin Tiered Collateral Rates | - |
+| `portfolioMarginAssetIndexPrice` | `GET /sapi/v1/portfolio/asset-index-price` | Query Portfolio Margin Asset Index Price | - |
+| `portfolioMarginAssetLeverage` | `GET /sapi/v1/portfolio/margin-asset-leverage` | Get Portfolio Margin Asset Leverage | - |
+| `portfolioMarginLoanRepayHistory` | `GET /sapi/v1/portfolio/pmloan-history` | Query Portfolio Margin Pro Bankruptcy Loan Repay History | - |
+| `portfolioMarginBnbTransfer` | `POST /sapi/v1/portfolio/bnb-transfer` | BNB transfer | amount, transferSide |
+| `portfolioMarginGetAutoRepayFutures` | `GET /sapi/v1/portfolio/repay-futures-switch` | Get Auto-repay-futures Status | - |
+| `portfolioMarginSetAutoRepayFutures` | `POST /sapi/v1/portfolio/repay-futures-switch` | Change Auto-repay-futures Status | autoRepay |
+| `portfolioMarginRepayFuturesNegativeBalance` | `POST /sapi/v1/portfolio/repay-futures-negative-balance` | Repay futures Negative Balance | - |
+| `portfolioMarginAutoCollection` | `POST /sapi/v1/portfolio/auto-collection` | Fund Auto-collection | - |
+| `portfolioMarginAssetCollection` | `POST /sapi/v1/portfolio/asset-collection` | Fund Collection by Asset | asset |
+| `portfolioMarginGetMarginCallLevel` | `GET /sapi/v1/portfolio/margin-call-level` | Get Margin Call Level | - |
+| `portfolioMarginSetMarginCallLevel` | `POST /sapi/v1/portfolio/margin-call-level` | Set Margin Call Level | marginCallLevel |
+| `portfolioMarginDeleteMarginCallLevel` | `DELETE /sapi/v1/portfolio/margin-call-level` | Delete Margin Call Level | - |
+| `portfolioMarginGetDeltaMode` | `GET /sapi/v1/portfolio/delta-mode` | Get Delta Mode Status | - |
+| `portfolioMarginSetDeltaMode` | `POST /sapi/v1/portfolio/delta-mode` | Switch Delta Mode | deltaEnabled |
+| `portfolioMarginEarnAssetBalance` | `GET /sapi/v1/portfolio/earn-asset-balance` | Get Transferable Earn Asset Balance for Portfolio Margin | asset, transferType |
+| `portfolioMarginEarnAssetTransfer` | `POST /sapi/v1/portfolio/earn-asset-transfer` | Transfer LDUSDT/RWUSD for Portfolio Margin | asset, transferType, amount |
+
+
+#### PAPI (Portfolio Margin API) endpoints
+
+Each method takes a single optional payload object with the parameters listed in the Binance documentation of the underlying endpoint, and returns the raw response.
+
+| Method | Endpoint | Description | Mandatory params |
+| --- | --- | --- | --- |
+| `papiUmAccount` | `GET /papi/v1/um/account` | Get UM Account Detail | - |
+| `papiUmAccountV2` | `GET /papi/v2/um/account` | Get UM Account Detail V2 | - |
+| `papiCmAccount` | `GET /papi/v1/cm/account` | Get CM Account Detail | - |
+| `papiUmPositionRisk` | `GET /papi/v1/um/positionRisk` | Query UM Position Information | - |
+| `papiCmPositionRisk` | `GET /papi/v1/cm/positionRisk` | Query CM Position Information | - |
+| `papiUmAccountConfig` | `GET /papi/v1/um/accountConfig` | UM Futures Account Configuration | - |
+| `papiUmSymbolConfig` | `GET /papi/v1/um/symbolConfig` | UM Futures Symbol Configuration | - |
+| `papiUmLeverage` | `POST /papi/v1/um/leverage` | Change UM Initial Leverage | symbol, leverage |
+| `papiCmLeverage` | `POST /papi/v1/cm/leverage` | Change CM Initial Leverage | symbol, leverage |
+| `papiUmLeverageBracket` | `GET /papi/v1/um/leverageBracket` | UM Notional and Leverage Brackets | - |
+| `papiCmLeverageBracket` | `GET /papi/v1/cm/leverageBracket` | CM Notional and Leverage Brackets | - |
+| `papiUmPositionMode` | `GET /papi/v1/um/positionSide/dual` | Get UM Current Position Mode | - |
+| `papiUmPositionModeChange` | `POST /papi/v1/um/positionSide/dual` | Change UM Position Mode | dualSidePosition |
+| `papiCmPositionMode` | `GET /papi/v1/cm/positionSide/dual` | Get CM Current Position Mode | - |
+| `papiCmPositionModeChange` | `POST /papi/v1/cm/positionSide/dual` | Change CM Position Mode | dualSidePosition |
+| `papiUmCommissionRate` | `GET /papi/v1/um/commissionRate` | Get User Commission Rate for UM | symbol |
+| `papiCmCommissionRate` | `GET /papi/v1/cm/commissionRate` | Get User Commission Rate for CM | symbol |
+| `papiUmIncome` | `GET /papi/v1/um/income` | Get UM Income History | - |
+| `papiCmIncome` | `GET /papi/v1/cm/income` | Get CM Income History | - |
+| `papiUmApiTradingStatus` | `GET /papi/v1/um/apiTradingStatus` | Portfolio Margin UM Trading Quantitative Rules Indicators | - |
+| `papiOrderRateLimit` | `GET /papi/v1/rateLimit/order` | Query User Rate Limit | - |
+| `papiUmAlgoOrder` | `POST /papi/v1/um/algo/order` | New UM Algo Order | algoType, symbol, side, type |
+| `papiCmAlgoOrder` | `POST /papi/v1/cm/algo/order` | New CM Algo Order | algoType, symbol, side, type |
+| `papiUmCancelAlgoOrder` | `DELETE /papi/v1/um/algo/order` | Cancel UM Algo Order | - |
+| `papiCmCancelAlgoOrder` | `DELETE /papi/v1/cm/algo/order` | Cancel CM Algo Order | - |
+| `papiUmCancelAllAlgoOpenOrders` | `DELETE /papi/v1/um/algo/allOpenOrders` | Cancel All UM Algo Open Orders | symbol |
+| `papiCmCancelAllAlgoOpenOrders` | `DELETE /papi/v1/cm/algo/allOpenOrders` | Cancel All CM Algo Open Orders | symbol |
+| `papiUmGetAlgoOrder` | `GET /papi/v1/um/algo/algoOrder` | Query Current UM Open Algo Order | - |
+| `papiCmGetAlgoOrder` | `GET /papi/v1/cm/algo/algoOrder` | Query Current CM Open Algo Order | - |
+| `papiUmGetOpenAlgoOrders` | `GET /papi/v1/um/algo/openAlgoOrders` | Query All Current UM Open Algo Orders | - |
+| `papiCmGetOpenAlgoOrders` | `GET /papi/v1/cm/algo/openAlgoOrders` | Query All Current CM Open Algo Orders | - |
+| `papiUmGetAllAlgoOrders` | `GET /papi/v1/um/algo/allAlgoOrders` | Query UM Algo Order History | symbol |
+| `papiCmGetAllAlgoOrders` | `GET /papi/v1/cm/algo/allAlgoOrders` | Query CM Algo Order History | symbol |
+| `papiUmStockContract` | `POST /papi/v1/um/stock/contract` | Futures TradFi Perps Contract | - |
+| `papiMarginMaxBorrow` | `GET /papi/v1/margin/maxBorrowable` | Margin Max Borrow | asset |
+| `papiMarginMaxWithdraw` | `GET /papi/v1/margin/maxWithdraw` | Query Margin Max Withdraw | asset |
+| `papiMarginLoanHistory` | `GET /papi/v1/margin/marginLoan` | Query Margin Loan Record | asset |
+| `papiMarginRepayHistory` | `GET /papi/v1/margin/repayLoan` | Query Margin repay Record | asset |
+| `papiMarginInterestHistory` | `GET /papi/v1/margin/marginInterestHistory` | Get Margin Borrow/Loan Interest History | - |
+| `papiNegativeBalanceInterestHistory` | `GET /papi/v1/portfolio/interest-history` | Query Portfolio Margin Negative Balance Interest History | - |
+| `papiNegativeBalanceExchangeRecord` | `GET /papi/v1/portfolio/negative-balance-exchange-record` | Query User Negative Balance Auto Exchange Record | startTime, endTime |
+| `papiRepayFuturesNegativeBalance` | `POST /papi/v1/repay-futures-negative-balance` | Repay futures Negative Balance | - |
+| `papiGetAutoRepayFutures` | `GET /papi/v1/repay-futures-switch` | Get Auto-repay-futures Status | - |
+| `papiSetAutoRepayFutures` | `POST /papi/v1/repay-futures-switch` | Change Auto-repay-futures Status | autoRepay |
+| `papiBnbTransfer` | `POST /papi/v1/bnb-transfer` | BNB transfer | amount, transferSide |
+| `papiAutoCollection` | `POST /papi/v1/auto-collection` | Fund Auto-collection | - |
+| `papiAssetCollection` | `POST /papi/v1/asset-collection` | Fund Collection by Asset | asset |
+| `papiUmOrderHistoryDownloadId` | `GET /papi/v1/um/order/asyn` | Get Download Id For UM Futures Order History | startTime, endTime |
+| `papiUmOrderHistoryDownloadLink` | `GET /papi/v1/um/order/asyn/id` | Get UM Futures Order Download Link by Id | downloadId |
+| `papiUmTradeHistoryDownloadId` | `GET /papi/v1/um/trade/asyn` | Get Download Id For UM Futures Trade History | startTime, endTime |
+| `papiUmTradeHistoryDownloadLink` | `GET /papi/v1/um/trade/asyn/id` | Get UM Futures Trade Download Link by Id | downloadId |
+| `papiUmIncomeHistoryDownloadId` | `GET /papi/v1/um/income/asyn` | Get Download Id For UM Futures Transaction History | startTime, endTime |
+| `papiUmIncomeHistoryDownloadLink` | `GET /papi/v1/um/income/asyn/id` | Get UM Futures Transaction Download Link by Id | downloadId |
+| `papiCmOrderHistoryDownloadId` | `GET /papi/v1/cm/order/asyn` | Get Download Id For CM Futures Order History | startTime, endTime |
+| `papiCmOrderHistoryDownloadLink` | `GET /papi/v1/cm/order/asyn/id` | Get CM Futures Order Download Link by Id | downloadId |
+| `papiCmTradeHistoryDownloadId` | `GET /papi/v1/cm/trade/asyn` | Get Download Id For CM Futures Trade History | startTime, endTime |
+| `papiCmTradeHistoryDownloadLink` | `GET /papi/v1/cm/trade/asyn/id` | Get CM Futures Trade Download Link by Id | downloadId |
+| `papiCmIncomeHistoryDownloadId` | `GET /papi/v1/cm/income/asyn` | Get Download Id For CM Futures Transaction History | startTime, endTime |
+| `papiCmIncomeHistoryDownloadLink` | `GET /papi/v1/cm/income/asyn/id` | Get CM Futures Transaction Download Link by Id | downloadId |
+| `papiGetDataStream` | `POST /papi/v1/listenKey` | Start User Data Stream | - |
+| `papiKeepDataStream` | `PUT /papi/v1/listenKey` | Keepalive User Data Stream | - |
+| `papiCloseDataStream` | `DELETE /papi/v1/listenKey` | Close User Data Stream | - |
+
+The order, query and account methods below were already available and follow the same convention:
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `papiPing` | `GET /papi/v1/ping` | Test Connectivity |
+| `papiAccount` | `GET /papi/v1/account` | Account Information |
+| `papiBalance` | `GET /papi/v1/balance` | Account Balance |
+| `papiUmOrder` | `POST /papi/v1/um/order` | New UM Order |
+| `papiUmConditionalOrder` | `POST /papi/v1/um/conditional/order` |  |
+| `papiCmOrder` | `POST /papi/v1/cm/order` | New CM Order |
+| `papiCmConditionalOrder` | `POST /papi/v1/cm/conditional/order` | New CM Conditional Order |
+| `papiMarginOrder` | `POST /papi/v1/margin/order` | New Margin Order |
+| `papiMarginLoan` | `POST /papi/v1/marginLoan` | Margin Account Borrow |
+| `papiRepayLoan` | `POST /papi/v1/repayLoan` | Margin Account Repay |
+| `papiMarginOrderOco` | `POST /papi/v1/margin/order/oco` | Margin Account New OCO |
+| `papiUmCancelOrder` | `DELETE /papi/v1/um/order` | Cancel UM Order |
+| `papiUmCancelAllOpenOrders` | `DELETE /papi/v1/um/allOpenOrders` | Cancel All UM Open Orders |
+| `papiUmCancelConditionalOrder` | `DELETE /papi/v1/um/conditional/order` |  |
+| `papiUmCancelConditionalAllOpenOrders` | `DELETE /papi/v1/um/conditional/allOpenOrders` |  |
+| `papiCmCancelOrder` | `DELETE /papi/v1/cm/order` | Cancel CM Order |
+| `papiCmCancelAllOpenOrders` | `DELETE /papi/v1/cm/allOpenOrders` | Cancel All CM Open Orders |
+| `papiCmCancelConditionalOrder` | `DELETE /papi/v1/cm/conditional/order` | Cancel CM Conditional Order |
+| `papiCmCancelConditionalAllOpenOrders` | `DELETE /papi/v1/cm/conditional/allOpenOrders` | Cancel All CM Open Conditional Orders |
+| `papiMarginCancelOrder` | `DELETE /papi/v1/margin/order` | Cancel Margin Account Order |
+| `papiMarginCancelOrderList` | `DELETE /papi/v1/margin/orderList` | Cancel Margin Account OCO Orders |
+| `papiMarginCancelAllOpenOrders` | `DELETE /papi/v1/margin/allOpenOrders` | Cancel Margin Account All Open Orders on a Symbol |
+| `papiUmUpdateOrder` | `PUT /papi/v1/um/order` | Modify UM Order |
+| `papiCmUpdateOrder` | `PUT /papi/v1/cm/order` | Modify CM Order |
+| `papiUmGetOrder` | `GET /papi/v1/um/order` | Query UM Order |
+| `papiUmGetAllOrders` | `GET /papi/v1/um/allOrders` | Query All UM Orders |
+| `papiUmGetOpenOrder` | `GET /papi/v1/um/openOrder` | Query Current UM Open Order |
+| `papiUmGetOpenOrders` | `GET /papi/v1/um/openOrders` | Query All Current UM Open Orders |
+| `papiUmGetConditionalAllOrders` | `GET /papi/v1/um/conditional/allOrders` |  |
+| `papiUmGetConditionalOpenOrders` | `GET /papi/v1/um/conditional/openOrders` |  |
+| `papiUmGetConditionalOpenOrder` | `GET /papi/v1/um/conditional/openOrder` |  |
+| `papiUmGetConditionalOrderHistory` | `GET /papi/v1/um/conditional/orderHistory` |  |
+| `papiCmGetOrder` | `GET /papi/v1/cm/order` | Query CM Order |
+| `papiCmGetAllOrders` | `GET /papi/v1/cm/allOrders` | Query All CM Orders |
+| `papiCmGetOpenOrder` | `GET /papi/v1/cm/openOrder` | Query Current CM Open Order |
+| `papiCmGetOpenOrders` | `GET /papi/v1/cm/openOrders` | Query All Current CM Open Orders |
+| `papiCmGetConditionalOpenOrders` | `GET /papi/v1/cm/conditional/openOrders` | Query All Current CM Open Conditional Orders |
+| `papiCmGetConditionalOpenOrder` | `GET /papi/v1/cm/conditional/openOrder` | Query Current CM Open Conditional Order |
+| `papiCmGetConditionalAllOrders` | `GET /papi/v1/cm/conditional/allOrders` | Query All CM Conditional Orders |
+| `papiCmGetConditionalOrderHistory` | `GET /papi/v1/cm/conditional/orderHistory` | Query CM Conditional Order History |
+| `papiUmGetForceOrders` | `GET /papi/v1/um/forceOrders` | Query User's UM Force Orders |
+| `papiCmGetForceOrders` | `GET /papi/v1/cm/forceOrders` | Query User's CM Force Orders |
+| `papiUmGetOrderAmendment` | `GET /papi/v1/um/orderAmendment` | Query UM Modify Order History |
+| `papiCmGetOrderAmendment` | `GET /papi/v1/cm/orderAmendment` | Query CM Modify Order History |
+| `papiMarginGetForceOrders` | `GET /papi/v1/margin/forceOrders` | Query User's Margin Force Orders |
+| `papiUmGetUserTrades` | `GET /papi/v1/um/userTrades` | UM Account Trade List |
+| `papiCmGetUserTrades` | `GET /papi/v1/cm/userTrades` | CM Account Trade List |
+| `papiUmGetAdlQuantile` | `GET /papi/v1/um/adlQuantile` | UM Position ADL Quantile Estimation |
+| `papiCmGetAdlQuantile` | `GET /papi/v1/cm/adlQuantile` | CM Position ADL Quantile Estimation |
+| `papiUmFeeBurn` | `POST /papi/v1/um/feeBurn` | Toggle BNB Burn On UM Futures Trade |
+| `papiUmGetFeeBurn` | `GET /papi/v1/um/feeBurn` | Get UM Futures BNB Burn Status |
+| `papiMarginGetOrder` | `GET /papi/v1/margin/order` | Query Margin Account Order |
+| `papiMarginGetOpenOrders` | `GET /papi/v1/margin/openOrders` | Query Current Margin Open Order |
+| `papiMarginGetAllOrders` | `GET /papi/v1/margin/allOrders` | Query All Margin Account Orders |
+| `papiMarginGetOrderList` | `GET /papi/v1/margin/orderList` | Query Margin Account's OCO |
+| `papiMarginGetAllOrderList` | `GET /papi/v1/margin/allOrderList` | Query Margin Account's all OCO |
+| `papiMarginGetOpenOrderList` | `GET /papi/v1/margin/openOrderList` | Query Margin Account's Open OCO |
+| `papiMarginGetMyTrades` | `GET /papi/v1/margin/myTrades` | Margin Account Trade List |
+| `papiMarginRepayDebt` | `POST /papi/v1/margin/repay-debt` | Margin Account Repay Debt |
 
 ### Futures Authenticated REST endpoints
 
@@ -3805,7 +6955,18 @@ console.log(
 
 #### futuresBatchOrders
 
-Place multiple orders
+Place multiple orders. `batchOrders` can be passed as a plain array of order objects (it is JSON-encoded for you, and numbers are converted to the strings Binance requires) or as an already stringified JSON list. Each order that has no `newClientOrderId` gets a generated one.
+
+```js
+console.log(
+  await client.futuresBatchOrders({
+    batchOrders: [
+      { symbol: 'BTCUSDT', side: 'BUY', type: 'LIMIT', quantity: 0.01, price: 40000, timeInForce: 'GTC' },
+      { symbol: 'BTCUSDT', side: 'BUY', type: 'LIMIT', quantity: 0.01, price: 39000, timeInForce: 'GTC' },
+    ],
+  }),
+)
+```
 
 | Name                  | Type   | Mandatory | Description                                                                               |
 |-----------------------|--------|-----------|-------------------------------------------------------------------------------------------|
@@ -4140,6 +7301,792 @@ console.log(
 ]
 ```
 </details>
+
+#### futuresOrderTest
+
+Test Order. Calls `POST /fapi/v1/order/test`.
+
+```js
+console.log(
+  await client.futuresOrderTest({
+    symbol: 'BTCUSDT',
+    side: 'BUY',
+    type: 'LIMIT',
+    quantity: '0.01',
+    price: '50000',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| side | enum | YES |  |
+| type | enum | YES |  |
+| positionSide | enum | NO | Default `BOTH` for One-way Mode ; `LONG` or `SHORT` for Hedge Mode. It must be sent in Hedge Mode. |
+| reduceOnly | enum | NO | Cannot be sent in Hedge Mode; cannot be sent with `closePosition`=`true` |
+| quantity | number | NO | Cannot be sent with `closePosition`=`true`(Close-All) |
+| price | number | NO |  |
+| newClientOrderId | string | NO | A unique id among open orders. Automatically generated if not sent. Can only be string following the rule: `^[\.A-Z\:/a-z0-9_-]{1,36}$` |
+| stopPrice | number | NO | Used with `STOP/STOP_MARKET` or `TAKE_PROFIT/TAKE_PROFIT_MARKET` orders. |
+| closePosition | enum | NO | Close-All，used with `STOP_MARKET` or `TAKE_PROFIT_MARKET`." |
+| activationPrice | number | NO | Used with `TRAILING_STOP_MARKET` orders, default as the latest price(supporting different `workingType`) |
+| callbackRate | number | NO | Used with `TRAILING_STOP_MARKET` orders |
+| timeInForce | enum | NO |  |
+| workingType | enum | NO |  |
+| priceProtect | enum | NO |  |
+| newOrderRespType | enum | NO |  |
+| priceMatch | enum | NO | only avaliable for `LIMIT`/`STOP`/`TAKE_PROFIT` order; Can't be passed together with `price` |
+| selfTradePreventionMode | enum | NO | `NONE`: No STP / `EXPIRE_TAKER`: expire taker order when STP triggers/ `EXPIRE_MAKER`: expire taker order when STP triggers/ `EXPIRE_BOTH`: expire both orders when STP triggers; default `NONE` |
+| goodTillDate | number | NO | order cancel time for timeInForce `GTD`, mandatory when `timeInforce` set to `GTD`; order the timestamp only retains second-level precision, ms part will be ignored; The goodTillDate timestamp must be greater than the... |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "orderId": 0,
+  "symbol": "",
+  "status": "",
+  "clientOrderId": "",
+  "price": "",
+  "origQty": "",
+  "executedQty": "",
+  "timeInForce": "",
+  "type": "",
+  "reduceOnly": false,
+  "closePosition": false,
+  "side": "",
+  "stopPrice": "",
+  "priceProtect": false,
+  "origType": "",
+  "updateTime": 0
+}
+```
+
+</details>
+
+#### futuresUpdateBatchOrders
+
+Modify Multiple Orders. Calls `PUT /fapi/v1/batchOrders`.
+
+```js
+console.log(
+  await client.futuresUpdateBatchOrders({
+    batchOrders: [{ orderId: 12345, symbol: 'BTCUSDT', side: 'BUY', quantity: '0.01', price: '50000' }],
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| batchOrders | Array<ModifyMultipleOrdersBatchOrdersParameterInner> | YES | order list. Max 5 orders |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "orderId": 28722598478,
+    "symbol": "BTCUSDT",
+    "status": "NEW",
+    "clientOrderId": "VAYg2RWlGcUjlFTCizzxHG",
+    "price": "37146.30",
+    "origQty": "0.0100",
+    "executedQty": "0.0000",
+    "cumQty": "0.0000",
+    "timeInForce": "GTC",
+    "type": "LIMIT",
+    "reduceOnly": false,
+    "closePosition": false,
+    "side": "BUY",
+    "positionSide": "BOTH",
+    "stopPrice": "0.00",
+    "workingType": "CONTRACT_PRICE",
+    "priceProtect": false,
+    "origType": "LIMIT",
+    "priceMatch": "NONE",
+    "selfTradePreventionMode": "EXPIRE_MAKER",
+    "goodTillDate": 0,
+    "updateTime": 1796892947879
+  }
+]
+```
+
+</details>
+
+#### futuresOrderAmendments
+
+Get Order Modify History. Calls `GET /fapi/v1/orderAmendment`.
+
+```js
+console.log(
+  await client.futuresOrderAmendments({
+    symbol: 'BTCUSDT',
+    orderId: 12345,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| orderId | number | NO |  |
+| origClientOrderId | string | NO |  |
+| startTime | number | NO | Timestamp in ms to get modification history from INCLUSIVE |
+| endTime | number | NO | Timestamp in ms to get modification history until INCLUSIVE |
+| limit | number | NO |  |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "amendment": {
+      "count": 1,
+      "origQty": {
+        "after": "0.0100",
+        "before": "0.0100"
+      },
+      "price": {
+        "after": "37146.30",
+        "before": "38098.70"
+      }
+    },
+    "amendmentId": 12249996,
+    "clientOrderId": "VAYg2RWlGcUjlFTCizzxHG",
+    "orderId": 28722598478,
+    "pair": "BTCUSDT",
+    "priceMatch": "NONE",
+    "symbol": "BTCUSDT",
+    "time": 1796892947889
+  }
+]
+```
+
+</details>
+
+#### futuresCountdownCancelAll
+
+Auto-Cancel All Open Orders. Calls `POST /fapi/v1/countdownCancelAll`.
+
+```js
+console.log(
+  await client.futuresCountdownCancelAll({
+    symbol: 'BTCUSDT',
+    countdownTime: 10000,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| countdownTime | number | YES | Countdown in milliseconds. `1000` means 1 second; `0` disables countdown cancel-all. |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSDT",
+  "countdownTime": "10000"
+}
+```
+
+</details>
+
+#### futuresOpenOrder
+
+Query Current Open Order. Calls `GET /fapi/v1/openOrder`.
+
+```js
+console.log(
+  await client.futuresOpenOrder({
+    symbol: 'BTCUSDT',
+    orderId: 12345,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| orderId | number | NO |  |
+| origClientOrderId | string | NO |  |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "orderId": 28722596007,
+  "symbol": "BTCUSDT",
+  "status": "NEW",
+  "clientOrderId": "rZ2ogWBspLuxf7tNhejGBy",
+  "price": "38142.60",
+  "avgPrice": "0",
+  "origQty": "0.0100",
+  "executedQty": "0",
+  "cumQuote": "0.000000",
+  "timeInForce": "GTC",
+  "type": "LIMIT",
+  "reduceOnly": false,
+  "closePosition": false,
+  "side": "BUY",
+  "positionSide": "BOTH",
+  "stopPrice": "0",
+  "workingType": "CONTRACT_PRICE",
+  "priceProtect": false,
+  "origType": "LIMIT",
+  "priceMatch": "NONE",
+  "selfTradePreventionMode": "EXPIRE_MAKER",
+  "goodTillDate": 0,
+  "time": 1796892875073,
+  "strategyType": "",
+  "updateTime": 1796892875073
+}
+```
+
+</details>
+
+#### futuresForceOrders
+
+User's Force Orders. Calls `GET /fapi/v1/forceOrders`.
+
+```js
+console.log(
+  await client.futuresForceOrders({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO |  |
+| autoCloseType | enum | NO | "LIQUIDATION" for liquidation orders, "ADL" for ADL orders. |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+| limit | number | NO |  |
+| recvWindow | number | NO |  |
+
+#### futuresAdlQuantile
+
+Position ADL Quantile Estimation. Calls `GET /fapi/v1/adlQuantile`.
+
+```js
+console.log(
+  await client.futuresAdlQuantile({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO |  |
+| recvWindow | number | NO |  |
+
+#### futuresPositionRiskV3
+
+Position Information V3. Calls `GET /fapi/v3/positionRisk`.
+
+```js
+console.log(
+  await client.futuresPositionRiskV3({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO |  |
+| recvWindow | number | NO |  |
+
+#### futuresAccountInfoV3
+
+Account Information V3. Calls `GET /fapi/v3/account`.
+
+```js
+console.log(
+  await client.futuresAccountInfoV3(),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "totalInitialMargin": "7.64274069",
+  "totalMaintMargin": "0.75180039",
+  "totalWalletBalance": "4501.04956842",
+  "totalUnrealizedProfit": "-4.79694355",
+  "totalMarginBalance": "4496.25262487",
+  "totalPositionInitialMargin": "7.64274069",
+  "totalOpenOrderInitialMargin": "0.00000000",
+  "totalCrossWalletBalance": "4501.04956842",
+  "totalCrossUnPnl": "-4.79694355",
+  "availableBalance": "4488.60988418",
+  "maxWithdrawAmount": "4488.60988418",
+  "assets": [
+    {
+      "asset": "FDUSD",
+      "walletBalance": "0.00000000",
+      "unrealizedProfit": "0.00000000",
+      "marginBalance": "0.00000000",
+      "maintMargin": "0.00000000",
+      "initialMargin": "0.00000000",
+      "positionInitialMargin": "0.00000000",
+      "openOrderInitialMargin": "0.00000000",
+      "crossWalletBalance": "0.00000000",
+      "crossUnPnl": "0.00000000",
+      "availableBalance": "0.00000000",
+      "maxWithdrawAmount": "0.00000000",
+      "updateTime": 0
+    },
+    {
+      "asset": "U",
+      "walletBalance": "0.00000000",
+      "unrealizedProfit": "0.00000000",
+      "marginBalance": "0.00000000",
+      "maintMargin": "0.00000000",
+      "initialMargin": "0.00000000",
+      "positionInitialMargin": "0.00000000",
+      "openOrderInitialMargin": "0.00000000",
+      "crossWalletBalance": "0.00000000",
+      "crossUnPnl": "0.00000000",
+      "availableBalance": "0.00000000",
+  // ...
+```
+
+</details>
+
+#### futuresAccountBalanceV3
+
+Futures Account Balance V3. Calls `GET /fapi/v3/balance`.
+
+```js
+console.log(
+  await client.futuresAccountBalanceV3(),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "accountAlias": "uX",
+    "asset": "FDUSD",
+    "balance": "0.00000000",
+    "crossWalletBalance": "0.00000000",
+    "crossUnPnl": "0.00000000",
+    "availableBalance": "0.00000000",
+    "maxWithdrawAmount": "0.00000000",
+    "marginAvailable": true,
+    "updateTime": 0
+  },
+  {
+    "accountAlias": "uX",
+    "asset": "U",
+    "balance": "0.00000000",
+    "crossWalletBalance": "0.00000000",
+    "crossUnPnl": "0.00000000",
+    "availableBalance": "0.00000000",
+    "maxWithdrawAmount": "0.00000000",
+    "marginAvailable": true,
+    "updateTime": 0
+  }
+]
+```
+
+</details>
+
+#### futuresAccountConfig
+
+Futures Account Configuration. Calls `GET /fapi/v1/accountConfig`.
+
+```js
+console.log(
+  await client.futuresAccountConfig(),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "feeTier": 0,
+  "canTrade": true,
+  "canDeposit": true,
+  "canWithdraw": true,
+  "dualSidePosition": false,
+  "updateTime": 1796822354799,
+  "multiAssetsMargin": false,
+  "tradeGroupId": -1
+}
+```
+
+</details>
+
+#### futuresSymbolConfig
+
+Symbol Configuration. Calls `GET /fapi/v1/symbolConfig`.
+
+```js
+console.log(
+  await client.futuresSymbolConfig({
+    symbol: 'BTCUSDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO | Symbol |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "symbol": "BTCUSDT",
+    "marginType": "CROSSED",
+    "isAutoAddMargin": false,
+    "leverage": 20,
+    "maxNotionalValue": "20000000"
+  }
+]
+```
+
+</details>
+
+#### futuresApiTradingStatus
+
+Futures Trading Quantitative Rules Indicators. Calls `GET /fapi/v1/apiTradingStatus`.
+
+```js
+console.log(
+  await client.futuresApiTradingStatus(),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO |  |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "indicators": {},
+  "updateTime": 1796892781650
+}
+```
+
+</details>
+
+#### futuresOrderRateLimit
+
+Query User Rate Limit. Calls `GET /fapi/v1/rateLimit/order`.
+
+```js
+console.log(
+  await client.futuresOrderRateLimit(),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "rateLimitType": "ORDERS",
+    "interval": "MINUTE",
+    "intervalNum": 1,
+    "limit": 1200
+  },
+  {
+    "rateLimitType": "ORDERS",
+    "interval": "SECOND",
+    "intervalNum": 10,
+    "limit": 300
+  }
+]
+```
+
+</details>
+
+#### futuresGetFeeBurn
+
+Get BNB Burn Status. Calls `GET /fapi/v1/feeBurn`.
+
+```js
+console.log(
+  await client.futuresGetFeeBurn(),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "feeBurn": true
+}
+```
+
+</details>
+
+#### futuresSetFeeBurn
+
+Toggle BNB Burn On Futures Trade. Calls `POST /fapi/v1/feeBurn`.
+
+```js
+console.log(
+  await client.futuresSetFeeBurn({
+    feeBurn: 'true',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| feeBurn | string | YES | "true": Fee Discount On; "false": Fee Discount Off |
+| recvWindow | number | NO |  |
+
+#### futuresPmAccountInfo
+
+Classic Portfolio Margin Account Information. Calls `GET /fapi/v1/pmAccountInfo`.
+
+```js
+console.log(
+  await client.futuresPmAccountInfo({
+    asset: 'USDT',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| asset | string | YES |  |
+| recvWindow | number | NO |  |
+
+#### futuresStockContract
+
+Futures TradFi Perps Contract. Calls `POST /fapi/v1/stock/contract`.
+
+```js
+console.log(
+  await client.futuresStockContract(),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| recvWindow | number | NO |  |
+
+#### futuresOrderHistoryDownloadId
+
+Get Download Id For Futures Order History. Calls `GET /fapi/v1/order/asyn`.
+
+```js
+console.log(
+  await client.futuresOrderHistoryDownloadId({
+    startTime: 1796800000000,
+    endTime: 1796886400000,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| startTime | number | YES | Timestamp in ms |
+| endTime | number | YES | Timestamp in ms |
+| recvWindow | number | NO |  |
+
+#### futuresOrderHistoryDownloadLink
+
+Get Futures Order History Download Link by Id. Calls `GET /fapi/v1/order/asyn/id`.
+
+```js
+console.log(
+  await client.futuresOrderHistoryDownloadLink({
+    downloadId: '545923594199212032',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| downloadId | string | YES | get by download id api |
+| recvWindow | number | NO |  |
+
+#### futuresTradeHistoryDownloadId
+
+Get Download Id For Futures Trade History. Calls `GET /fapi/v1/trade/asyn`.
+
+```js
+console.log(
+  await client.futuresTradeHistoryDownloadId({
+    startTime: 1796800000000,
+    endTime: 1796886400000,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| startTime | number | YES | Timestamp in ms |
+| endTime | number | YES | Timestamp in ms |
+| recvWindow | number | NO |  |
+
+#### futuresTradeHistoryDownloadLink
+
+Get Futures Trade Download Link by Id. Calls `GET /fapi/v1/trade/asyn/id`.
+
+```js
+console.log(
+  await client.futuresTradeHistoryDownloadLink({
+    downloadId: '545923594199212032',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| downloadId | string | YES | get by download id api |
+| recvWindow | number | NO |  |
+
+#### futuresIncomeHistoryDownloadId
+
+Get Download Id For Futures Transaction History. Calls `GET /fapi/v1/income/asyn`.
+
+```js
+console.log(
+  await client.futuresIncomeHistoryDownloadId({
+    startTime: 1796800000000,
+    endTime: 1796886400000,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| startTime | number | YES | Timestamp in ms |
+| endTime | number | YES | Timestamp in ms |
+| recvWindow | number | NO |  |
+
+#### futuresIncomeHistoryDownloadLink
+
+Get Futures Transaction History Download Link by Id. Calls `GET /fapi/v1/income/asyn/id`.
+
+```js
+console.log(
+  await client.futuresIncomeHistoryDownloadLink({
+    downloadId: '545923594199212032',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| downloadId | string | YES | get by download id api |
+| recvWindow | number | NO |  |
+
+#### futuresConvertGetQuote
+
+Send Quote Request. Calls `POST /fapi/v1/convert/getQuote`.
+
+```js
+console.log(
+  await client.futuresConvertGetQuote({
+    fromAsset: 'USDT',
+    toAsset: 'BTC',
+    fromAmount: '100',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| fromAsset | string | YES |  |
+| toAsset | string | YES |  |
+| fromAmount | number | NO | When specified, it is the amount you will be debited after the conversion |
+| toAmount | number | NO | When specified, it is the amount you will be credited after the conversion |
+| validTime | string | NO | 10s, default 10s |
+| recvWindow | number | NO |  |
+
+#### futuresConvertAcceptQuote
+
+Accept the offered quote. Calls `POST /fapi/v1/convert/acceptQuote`.
+
+```js
+console.log(
+  await client.futuresConvertAcceptQuote({
+    quoteId: '12415572564',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| quoteId | string | YES |  |
+| recvWindow | number | NO |  |
+
+#### futuresConvertOrderStatus
+
+Order status. Calls `GET /fapi/v1/convert/orderStatus`.
+
+```js
+console.log(
+  await client.futuresConvertOrderStatus({
+    orderId: '933256278426274426',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| orderId | string | NO | Either orderId or quoteId is required |
+| quoteId | string | NO | Either orderId or quoteId is required |
 
 ### Delivery Authenticated REST endpoints
 
@@ -4618,6 +8565,817 @@ console.log(
 ]
 ```
 </details>
+
+#### deliveryUpdateOrder
+
+Modify Order. Calls `PUT /dapi/v1/order`.
+
+```js
+console.log(
+  await client.deliveryUpdateOrder({
+    symbol: 'BTCUSD_PERP',
+    side: 'BUY',
+    orderId: 12345,
+    quantity: 1,
+    price: '50000',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES | Symbol |
+| side | enum | YES |  |
+| orderId | number | NO | Order ID |
+| origClientOrderId | string | NO | Client order ID |
+| quantity | number | NO | Order quantity, cannot be sent with `closePosition=true`. **After CM migration, this parameter becomes mandatory** (must be sent together with `price`). |
+| price | number | NO | Order price. **After CM migration, this parameter becomes mandatory** (must be sent together with `quantity`). |
+| priceMatch | enum | NO | only avaliable for `LIMIT`/`STOP`/`TAKE_PROFIT` order; Can't be passed together with `price` |
+| modifyId | number | NO | User-defined modification identifier, returned as-is in the response. Optional; not validated for uniqueness. |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "orderId": 4734316500,
+  "symbol": "BTCUSD_PERP",
+  "status": "NEW",
+  "clientOrderId": "x-cvBPrNm97c392dd01f8046c9ab8908",
+  "price": "37588.8",
+  "origQty": "1",
+  "executedQty": "0",
+  "cumQty": "0",
+  "timeInForce": "GTC",
+  "type": "LIMIT",
+  "reduceOnly": false,
+  "closePosition": false,
+  "side": "BUY",
+  "positionSide": "BOTH",
+  "stopPrice": "0.0",
+  "workingType": "CONTRACT_PRICE",
+  "priceProtect": false,
+  "origType": "LIMIT",
+  "priceMatch": "NONE",
+  "selfTradePreventionMode": "EXPIRE_MAKER",
+  "goodTillDate": 0,
+  "pair": "BTCUSD",
+  "updateTime": 1796892881634
+}
+```
+
+</details>
+
+#### deliveryUpdateBatchOrders
+
+Modify Multiple Orders. Calls `PUT /dapi/v1/batchOrders`.
+
+```js
+console.log(
+  await client.deliveryUpdateBatchOrders({
+    batchOrders: [{ orderId: 12345, symbol: 'BTCUSD_PERP', side: 'BUY', quantity: 1, price: '50000' }],
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| batchOrders | Array<ModifyMultipleOrdersBatchOrdersParameterInner> | YES | order list. Max 5 orders |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "orderId": 4734320753,
+    "symbol": "BTCUSD_PERP",
+    "status": "NEW",
+    "clientOrderId": "Pz2qTQ4sDOTsn4zbSWCZfC",
+    "price": "37072.6",
+    "origQty": "1",
+    "executedQty": "0",
+    "cumQty": "0",
+    "timeInForce": "GTC",
+    "type": "LIMIT",
+    "reduceOnly": false,
+    "closePosition": false,
+    "side": "BUY",
+    "positionSide": "BOTH",
+    "stopPrice": "0.0",
+    "workingType": "CONTRACT_PRICE",
+    "priceProtect": false,
+    "origType": "LIMIT",
+    "priceMatch": "NONE",
+    "selfTradePreventionMode": "EXPIRE_MAKER",
+    "goodTillDate": 0,
+    "pair": "BTCUSD",
+    "updateTime": 1796892952905
+  }
+]
+```
+
+</details>
+
+#### deliveryOrderAmendments
+
+Get Order Modify History. Calls `GET /dapi/v1/orderAmendment`.
+
+```js
+console.log(
+  await client.deliveryOrderAmendments({
+    symbol: 'BTCUSD_PERP',
+    orderId: 12345,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES | Symbol |
+| orderId | number | NO | Order ID |
+| origClientOrderId | string | NO | Client order ID |
+| startTime | number | NO | Timestamp in ms to get modification history from INCLUSIVE |
+| endTime | number | NO | Timestamp in ms to get modification history until INCLUSIVE |
+| limit | number | NO | Maximum number of records to return. |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "amendment": {
+      "count": 1,
+      "origQty": {
+        "after": "1",
+        "before": "1"
+      },
+      "price": {
+        "after": "37588.8",
+        "before": "38064.6"
+      }
+    },
+    "amendmentId": 108,
+    "clientOrderId": "x-cvBPrNm97c392dd01f8046c9ab8908",
+    "orderId": 4734316500,
+    "pair": "BTCUSD",
+    "priceMatch": "NONE",
+    "symbol": "BTCUSD_PERP",
+    "time": 1796892881645
+  }
+]
+```
+
+</details>
+
+#### deliveryCountdownCancelAll
+
+Auto-Cancel All Open Orders. Calls `POST /dapi/v1/countdownCancelAll`.
+
+```js
+console.log(
+  await client.deliveryCountdownCancelAll({
+    symbol: 'BTCUSD_PERP',
+    countdownTime: 10000,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| countdownTime | number | YES | countdown time, 1000 for 1 second. 0 to cancel the timer |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSD_PERP",
+  "countdownTime": "10000"
+}
+```
+
+</details>
+
+#### deliveryOpenOrder
+
+Query Current Open Order. Calls `GET /dapi/v1/openOrder`.
+
+```js
+console.log(
+  await client.deliveryOpenOrder({
+    symbol: 'BTCUSD_PERP',
+    orderId: 12345,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES | Symbol |
+| orderId | number | NO | Order ID |
+| origClientOrderId | string | NO | Client order ID |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "orderId": 4734316500,
+  "symbol": "BTCUSD_PERP",
+  "status": "NEW",
+  "clientOrderId": "x-cvBPrNm97c392dd01f8046c9ab8908",
+  "price": "37588.8",
+  "avgPrice": "0",
+  "origQty": "1",
+  "executedQty": "0",
+  "timeInForce": "GTC",
+  "type": "LIMIT",
+  "reduceOnly": false,
+  "closePosition": false,
+  "side": "BUY",
+  "positionSide": "BOTH",
+  "stopPrice": "0",
+  "workingType": "CONTRACT_PRICE",
+  "priceProtect": false,
+  "origType": "LIMIT",
+  "priceMatch": "NONE",
+  "selfTradePreventionMode": "EXPIRE_MAKER",
+  "goodTillDate": 0,
+  "pair": "BTCUSD",
+  "cumBase": "0.00000000",
+  "time": 1796892881238,
+  "strategyType": "",
+  "updateTime": 1796892881634
+}
+```
+
+</details>
+
+#### deliveryForceOrders
+
+User's Force Orders. Calls `GET /dapi/v1/forceOrders`.
+
+```js
+console.log(
+  await client.deliveryForceOrders({
+    symbol: 'BTCUSD_PERP',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO |  |
+| autoCloseType | enum | NO |  |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+| limit | number | NO | Maximum number of records to return. |
+| recvWindow | number | NO |  |
+
+#### deliveryAdlQuantile
+
+Position ADL Quantile Estimation. Calls `GET /dapi/v1/adlQuantile`.
+
+```js
+console.log(
+  await client.deliveryAdlQuantile({
+    symbol: 'BTCUSD_PERP',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO |  |
+| recvWindow | number | NO |  |
+
+#### deliveryCreateAlgoOrder
+
+New Algo Order. Calls `POST /dapi/v1/algoOrder`.
+
+```js
+console.log(
+  await client.deliveryCreateAlgoOrder({
+    symbol: 'BTCUSD_PERP',
+    side: 'SELL',
+    type: 'STOP_MARKET',
+    quantity: 1,
+    triggerPrice: '50000',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| algoType | enum | NO | Defaults to `CONDITIONAL` |
+| symbol | string | YES |  |
+| side | enum | YES |  |
+| type | enum | YES |  |
+| positionSide | string | NO | Default `BOTH` for One-way Mode ; `LONG` or `SHORT` for Hedge Mode. It must be sent in Hedge Mode. |
+| timeInForce | enum | NO |  |
+| quantity | number | NO | quantity measured by contract number, Cannot be sent with `closePosition`=`true`(Close-All) |
+| price | number | NO |  |
+| triggerPrice | number | NO | Trigger price |
+| workingType | enum | NO |  |
+| priceMatch | enum | NO | only available for `LIMIT`/`STOP`/`TAKE_PROFIT` order; Can't be passed together with `price` |
+| closePosition | enum | NO | Close-All，used with `STOP_MARKET` or `TAKE_PROFIT_MARKET`. |
+| priceProtect | enum | NO | Used with `STOP_MARKET` or `TAKE_PROFIT_MARKET` order. when price reaches the triggerPrice ，the difference rate between "MARK_PRICE" and "CONTRACT_PRICE" cannot be larger than the Price Protection Threshold of the sym... |
+| reduceOnly | enum | NO | Cannot be sent in Hedge Mode; cannot be sent with `closePosition`=`true` |
+| activatePrice | number | NO | Used with `TRAILING_STOP_MARKET` orders, default as the latest price(supporting different `workingType`) |
+| callbackRate | number | NO | Used with `TRAILING_STOP_MARKET` orders |
+| clientAlgoId | string | NO | A unique id among open orders. Automatically generated if not sent. Can only be string following the rule: `^[\.A-Z\:/a-z0-9_-]{1,36}$` |
+| newOrderRespType | enum | NO |  |
+| selfTradePreventionMode | enum | NO | `EXPIRE_TAKER`: expire taker order when STP triggers / `EXPIRE_MAKER`: expire maker order when STP triggers/ `EXPIRE_BOTH`: expire both orders when STP triggers; default `NONE` |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "algoId": "1000000322599154",
+  "clientAlgoId": "x-cvBPrNm98b4d620eab004490b1c05d",
+  "algoType": "CONDITIONAL",
+  "orderType": "STOP_MARKET",
+  "symbol": "BTCUSD_PERP",
+  "side": "SELL",
+  "positionSide": "BOTH",
+  "timeInForce": "GTC",
+  "quantity": "1",
+  "algoStatus": "NEW",
+  "triggerPrice": "33270.3",
+  "price": "0.0",
+  "icebergQuantity": null,
+  "selfTradePreventionMode": "EXPIRE_MAKER",
+  "workingType": "CONTRACT_PRICE",
+  "priceMatch": "NONE",
+  "closePosition": false,
+  "priceProtect": false,
+  "reduceOnly": false,
+  "createTime": 1796892954248,
+  "updateTime": 1796892954250,
+  "triggerTime": 0,
+  "goodTillDate": 0
+}
+```
+
+</details>
+
+#### deliveryCancelAlgoOrder
+
+Cancel Algo Order. Calls `DELETE /dapi/v1/algoOrder`.
+
+```js
+console.log(
+  await client.deliveryCancelAlgoOrder({
+    algoId: 12345,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| algoId | number | NO |  |
+| clientAlgoId | string | NO |  |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "algoId": "1000000322599154",
+  "clientAlgoId": "x-cvBPrNm98b4d620eab004490b1c05d",
+  "code": "200",
+  "msg": "success"
+}
+```
+
+</details>
+
+#### deliveryCancelAllAlgoOpenOrders
+
+Cancel All Algo Open Orders. Calls `DELETE /dapi/v1/algoOpenOrders`.
+
+```js
+console.log(
+  await client.deliveryCancelAllAlgoOpenOrders({
+    symbol: 'BTCUSD_PERP',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES |  |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "code": 200,
+  "msg": "The operation of cancel all open order is done."
+}
+```
+
+</details>
+
+#### deliveryGetAlgoOrder
+
+Query Algo Order. Calls `GET /dapi/v1/algoOrder`.
+
+```js
+console.log(
+  await client.deliveryGetAlgoOrder({
+    algoId: 12345,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| algoId | number | NO | Order ID |
+| clientAlgoId | string | NO | Client order ID |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "algoId": "1000000322599154",
+  "clientAlgoId": "x-cvBPrNm98b4d620eab004490b1c05d",
+  "algoType": "CONDITIONAL",
+  "orderType": "STOP_MARKET",
+  "symbol": "BTCUSD_PERP",
+  "side": "SELL",
+  "positionSide": "BOTH",
+  "timeInForce": "GTC",
+  "quantity": "1",
+  "algoStatus": "NEW",
+  "actualOrderId": "",
+  "actualPrice": "0.0",
+  "triggerPrice": "33270.3",
+  "price": "0.0",
+  "icebergQuantity": null,
+  "tpOrderType": "",
+  "selfTradePreventionMode": "EXPIRE_MAKER",
+  "workingType": "CONTRACT_PRICE",
+  "priceMatch": "NONE",
+  "closePosition": false,
+  "priceProtect": false,
+  "reduceOnly": false,
+  "createTime": 1796892954248,
+  "updateTime": 1796892954250,
+  "triggerTime": 0,
+  "goodTillDate": 0,
+  "isActivated": false
+}
+```
+
+</details>
+
+#### deliveryGetOpenAlgoOrders
+
+Current All Algo Open Orders. Calls `GET /dapi/v1/openAlgoOrders`.
+
+```js
+console.log(
+  await client.deliveryGetOpenAlgoOrders({
+    symbol: 'BTCUSD_PERP',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| algoType | string | NO |  |
+| symbol | string | NO |  |
+| algoId | number | NO |  |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "algoId": "1000000322598205",
+    "clientAlgoId": "x-cvBPrNm96788b4672cbb4c5db0bfa5",
+    "algoType": "CONDITIONAL",
+    "orderType": "STOP_MARKET",
+    "symbol": "BTCUSD_PERP",
+    "side": "SELL",
+    "positionSide": "BOTH",
+    "timeInForce": "GTC",
+    "quantity": "1.0",
+    "algoStatus": "NEW",
+    "actualOrderId": "",
+    "actualQty": "0.0",
+    "triggerPrice": "33306.5",
+    "price": "0.0",
+    "icebergQuantity": null,
+    "selfTradePreventionMode": "EXPIRE_MAKER",
+    "workingType": "CONTRACT_PRICE",
+    "priceMatch": "NONE",
+    "closePosition": false,
+    "priceProtect": false,
+    "reduceOnly": false,
+    "createTime": 1796892884344,
+    "updateTime": 1796892884344,
+    "triggerTime": 0,
+    "goodTillDate": 0,
+    "isActivated": false
+  }
+]
+```
+
+</details>
+
+#### deliveryGetAllAlgoOrders
+
+Query All Algo Orders. Calls `GET /dapi/v1/allAlgoOrders`.
+
+```js
+console.log(
+  await client.deliveryGetAllAlgoOrders({
+    symbol: 'BTCUSD_PERP',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES | Symbol |
+| algoId | number | NO |  |
+| startTime | number | NO |  |
+| endTime | number | NO |  |
+| limit | number | NO |  |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "algoId": "1000000322563437",
+    "clientAlgoId": "x-cvBPrNm97fae01b108eaa032ed1ad",
+    "algoType": "CONDITIONAL",
+    "orderType": "STOP_MARKET",
+    "symbol": "BTCUSD_PERP",
+    "side": "BUY",
+    "positionSide": "BOTH",
+    "timeInForce": "GTC",
+    "quantity": "1",
+    "algoStatus": "CANCELED",
+    "actualOrderId": "",
+    "actualPrice": "0.0",
+    "triggerPrice": "62936.6",
+    "price": "0.0",
+    "icebergQuantity": null,
+    "tpOrderType": "",
+    "selfTradePreventionMode": "EXPIRE_MAKER",
+    "workingType": "CONTRACT_PRICE",
+    "priceMatch": "NONE",
+    "closePosition": false,
+    "priceProtect": false,
+    "reduceOnly": false,
+    "createTime": 1796890131535,
+    "updateTime": 1796890132785,
+    "triggerTime": 0,
+    "goodTillDate": 0,
+    "isActivated": false
+  },
+  {
+    "algoId": "1000000322563146",
+    "clientAlgoId": "x-cvBPrNm9798cd0604e20710e9d00ef",
+    "algoType": "CONDITIONAL",
+    "orderType": "STOP_MARKET",
+    "symbol": "BTCUSD_PERP",
+    "side": "BUY",
+    "positionSide": "BOTH",
+    "timeInForce": "GTC",
+    "quantity": "1",
+  // ...
+```
+
+</details>
+
+#### deliveryLeverageBracketV2
+
+Notional Bracket for Symbol. Calls `GET /dapi/v2/leverageBracket`.
+
+```js
+console.log(
+  await client.deliveryLeverageBracketV2({
+    symbol: 'BTCUSD_PERP',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | NO |  |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+[
+  {
+    "symbol": "BTCUSD_PERP",
+    "brackets": [
+      {
+        "bracket": 1,
+        "initialLeverage": 125,
+        "qtyCap": 5,
+        "qtyFloor": 0,
+        "maintMarginRatio": 0.004,
+        "cum": 0
+      },
+      {
+        "bracket": 2,
+        "initialLeverage": 100,
+        "qtyCap": 10,
+        "qtyFloor": 5,
+        "maintMarginRatio": 0.005,
+        "cum": 0.005
+      },
+      {
+        "bracket": 3,
+        "initialLeverage": 50,
+        "qtyCap": 20,
+        "qtyFloor": 10,
+        "maintMarginRatio": 0.01,
+        "cum": 0.055
+      },
+      {
+        "bracket": 4,
+        "initialLeverage": 20,
+        "qtyCap": 50,
+        "qtyFloor": 20,
+        "maintMarginRatio": 0.025,
+        "cum": 0.355
+      },
+      {
+        "bracket": 5,
+        "initialLeverage": 10,
+        "qtyCap": 100,
+  // ...
+```
+
+</details>
+
+#### deliveryCommissionRate
+
+User Commission Rate. Calls `GET /dapi/v1/commissionRate`.
+
+```js
+console.log(
+  await client.deliveryCommissionRate({
+    symbol: 'BTCUSD_PERP',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| symbol | string | YES | Symbol |
+| recvWindow | number | NO |  |
+
+<details>
+<summary>Output</summary>
+
+```js
+{
+  "symbol": "BTCUSD_PERP",
+  "makerCommissionRate": "0.000200",
+  "takerCommissionRate": "0.000400",
+  "rpiCommissionRate": "0"
+}
+```
+
+</details>
+
+#### deliveryOrderHistoryDownloadId
+
+Get Download Id For Futures Order History. Calls `GET /dapi/v1/order/asyn`.
+
+```js
+console.log(
+  await client.deliveryOrderHistoryDownloadId({
+    startTime: 1796800000000,
+    endTime: 1796886400000,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| startTime | number | YES | Timestamp in ms |
+| endTime | number | YES | Timestamp in ms |
+| recvWindow | number | NO |  |
+
+#### deliveryOrderHistoryDownloadLink
+
+Get Futures Order History Download Link by Id. Calls `GET /dapi/v1/order/asyn/id`.
+
+```js
+console.log(
+  await client.deliveryOrderHistoryDownloadLink({
+    downloadId: '545923594199212032',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| downloadId | string | YES | get by download id api |
+| recvWindow | number | NO |  |
+
+#### deliveryTradeHistoryDownloadId
+
+Get Download Id For Futures Trade History. Calls `GET /dapi/v1/trade/asyn`.
+
+```js
+console.log(
+  await client.deliveryTradeHistoryDownloadId({
+    startTime: 1796800000000,
+    endTime: 1796886400000,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| startTime | number | YES | Timestamp in ms |
+| endTime | number | YES | Timestamp in ms |
+| recvWindow | number | NO |  |
+
+#### deliveryTradeHistoryDownloadLink
+
+Get Futures Trade Download Link by Id. Calls `GET /dapi/v1/trade/asyn/id`.
+
+```js
+console.log(
+  await client.deliveryTradeHistoryDownloadLink({
+    downloadId: '545923594199212032',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| downloadId | string | YES | get by download id api |
+| recvWindow | number | NO |  |
+
+#### deliveryIncomeHistoryDownloadId
+
+Get Download Id For Futures Transaction History. Calls `GET /dapi/v1/income/asyn`.
+
+```js
+console.log(
+  await client.deliveryIncomeHistoryDownloadId({
+    startTime: 1796800000000,
+    endTime: 1796886400000,
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| startTime | number | YES | Timestamp in ms |
+| endTime | number | YES | Timestamp in ms |
+| recvWindow | number | NO |  |
+
+#### deliveryIncomeHistoryDownloadLink
+
+Get Futures Transaction History Download Link by Id. Calls `GET /dapi/v1/income/asyn/id`.
+
+```js
+console.log(
+  await client.deliveryIncomeHistoryDownloadLink({
+    downloadId: '545923594199212032',
+  }),
+)
+```
+
+| Param | Type | Mandatory | Description |
+| --- | --- | --- | --- |
+| downloadId | string | YES | get by download id api |
+| recvWindow | number | NO |  |
 
 ### WebSockets
 

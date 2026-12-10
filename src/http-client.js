@@ -39,9 +39,11 @@ if (isNode) {
     /* eslint-enable no-undef */
 }
 
-const getEndpoint = (endpoints, path, testnet) => {
-    const isFutures = path.includes('/fapi') || path.includes('/futures')
-    const isDelivery = path.includes('/dapi')
+const getEndpoint = (endpoints, path, testnet, forceDelivery) => {
+    // `/futures/data/*` statistics exist on both the USDⓈ-M and the COIN-M hosts,
+    // `forceDelivery` selects the COIN-M one
+    const isDelivery = path.includes('/dapi') || Boolean(forceDelivery)
+    const isFutures = !isDelivery && (path.includes('/fapi') || path.includes('/futures'))
     const isPortfolioMargin = path.includes('/papi')
 
     if (testnet) {
@@ -51,10 +53,9 @@ const getEndpoint = (endpoints, path, testnet) => {
         return 'https://demo-api.binance.com'
     }
 
-    if (path.includes('/fapi') || path.includes('/futures'))
-        return endpoints.futures || 'https://fapi.binance.com'
-    if (path.includes('/dapi')) return endpoints.delivery || 'https://dapi.binance.com'
-    if (path.includes('/papi')) return endpoints.portfolioMargin || 'https://papi.binance.com'
+    if (isDelivery) return endpoints.delivery || 'https://dapi.binance.com'
+    if (isFutures) return endpoints.futures || 'https://fapi.binance.com'
+    if (isPortfolioMargin) return endpoints.portfolioMargin || 'https://papi.binance.com'
 
     return endpoints.base || 'https://api.binance.com'
 }
@@ -78,10 +79,23 @@ const info = {}
 /**
  * Build query string for uri encoded url based on json object
  */
+// Objects parsed by JSONbig have no prototype, BigNumber instances are not plain objects
+const isPlainObject = v => {
+    if (v === null || typeof v !== 'object') return false
+    const proto = Object.getPrototypeOf(v)
+    return proto === Object.prototype || proto === null
+}
+
+// Binance expects list/object parameters (symbols, batchOrders, orderIdList, ...)
+// as JSON, e.g. symbols=["BTCUSDT","ETHUSDT"]. JSONbig keeps big number ids intact.
+const encodeValue = v =>
+    encodeURIComponent(Array.isArray(v) || isPlainObject(v) ? JSONbig.stringify(v) : v)
+
 const makeQueryString = q =>
     q
         ? `?${Object.keys(q)
-              .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(q[k])}`)
+              .filter(k => q[k] !== undefined)
+              .map(k => `${encodeURIComponent(k)}=${encodeValue(q[k])}`)
               .join('&')}`
         : ''
 
@@ -179,7 +193,7 @@ const futuresP = () => {
  * @returns {object} The api response
  */
 const publicCall =
-    ({ proxy, endpoints, testnet }) =>
+    ({ proxy, endpoints, testnet, forceDelivery }) =>
     (path, data, method = 'GET', headers = {}) => {
         const fetchOptions = {
             method,
@@ -194,7 +208,7 @@ const publicCall =
 
         return sendResult(
             fetch(
-                `${getEndpoint(endpoints, path, testnet)}${path}${makeQueryString(data)}`,
+                `${getEndpoint(endpoints, path, testnet, forceDelivery)}${path}${makeQueryString(data)}`,
                 fetchOptions,
             ),
         )
@@ -334,19 +348,109 @@ export const deliveryCandleFields = [
  * to a user friendly collection.
  */
 const candles = (pubCall, payload, endpoint = '/api/v3/klines') =>
-    checkParams('candles', payload, endpoint.includes('indexPrice') ? ['pair'] : ['symbol']) &&
+    checkParams(
+        'candles',
+        payload,
+        endpoint.includes('indexPrice') || endpoint.includes('continuousKlines')
+            ? ['pair']
+            : ['symbol'],
+    ) &&
     pubCall(endpoint, { interval: '5m', ...payload }).then(candles =>
         candles.map(candle =>
             zip(!endpoint.includes('dapi') ? candleFields : deliveryCandleFields, candle),
         ),
     )
 
+/**
+ * Returns a copy of the payload where every listed client id that the caller
+ * did not provide is filled with a generated one (`spotP` / `futuresP`).
+ */
+const withClientIds = (payload, keys, generate) => {
+    const newPayload = { ...payload }
+
+    keys.forEach(key => {
+        if (!newPayload[key]) {
+            newPayload[key] = generate()
+        }
+    })
+
+    return newPayload
+}
+
+/**
+ * Prepares the `batchOrders` list of the batch endpoints. The list can be an array
+ * or an already stringified JSON list.
+ * - `generate` (new orders only) fills the missing `newClientOrderId` of each order
+ * - values are converted to strings: Binance treats numbers inside the list as "not sent"
+ */
+const batchPayload = (payload, generate) => {
+    if (!payload || !payload.batchOrders) return payload
+
+    let orders = payload.batchOrders
+    if (typeof orders === 'string') {
+        try {
+            orders = JSONbig.parse(orders)
+        } catch (e) {
+            return payload
+        }
+    }
+    if (!Array.isArray(orders)) return payload
+
+    return {
+        ...payload,
+        batchOrders: orders.map(o => {
+            if (!isPlainObject(o)) return o
+
+            const withId = generate ? withClientIds(o, ['newClientOrderId'], generate) : o
+
+            return Object.keys(withId).reduce((out, k) => {
+                const v = withId[k]
+                out[k] = v !== null && v !== undefined && !isPlainObject(v) ? String(v) : v
+                return out
+            }, {})
+        }),
+    }
+}
+
+/**
+ * Create a new order list (OCO, OTO, OTOCO, OPO, OPOCO).
+ * `legs` are the client order id parameters of the orders of the list, a leg is only
+ * tagged when the order it belongs to is part of the request (`<leg>Type` is sent).
+ */
+const orderList = (privCall, payload = {}, url, legs = [], requires = ['symbol']) => {
+    const keys = ['listClientOrderId'].concat(
+        legs.map(leg => `${leg}ClientOrderId`).filter((key, i) => payload[`${legs[i]}Type`]),
+    )
+    const newPayload = withClientIds(payload, keys, spotP)
+
+    return checkParams('orderList', newPayload, requires) && privCall(url, newPayload, 'POST')
+}
+
+/**
+ * Create a new algo (conditional) order
+ */
+const algoOrder = (privCall, payload = {}, url) => {
+    const newPayload = withClientIds(payload, ['clientAlgoId'], futuresP)
+
+    if (!newPayload.algoType) {
+        newPayload.algoType = 'CONDITIONAL'
+    }
+
+    return privCall(url, newPayload, 'POST')
+}
+
 const isContractURL = path => {
     const isFutures = path.includes('/fapi') || path.includes('/futures')
     const isDelivery = path.includes('/dapi')
-    const isPortfolioMargin = path.includes('/papi')
+    // `/papi/v1/margin/*` are margin (spot) orders placed through the portfolio margin API
+    const isPortfolioMargin = path.includes('/papi') && !path.includes('/papi/v1/margin')
     return isFutures || isDelivery || isPortfolioMargin
 }
+
+/**
+ * Client id generator matching the product of the endpoint (spot/margin vs futures)
+ */
+const clientIdFor = path => (isContractURL(path) ? futuresP : spotP)
 
 /**
  * Create a new order wrapper for market order simplicity
@@ -355,7 +459,7 @@ const order = (privCall, payload = {}, url) => {
     const newPayload =
         ['LIMIT', 'STOP_LOSS_LIMIT', 'TAKE_PROFIT_LIMIT'].includes(payload.type) || !payload.type
             ? { timeInForce: 'GTC', ...payload }
-            : payload
+            : { ...payload }
 
     const requires = ['symbol', 'side']
 
@@ -394,13 +498,15 @@ const orderOco = (privCall, payload = {}, url) => {
             ? { stopLimitTimeInForce: 'GTC', ...payload }
             : payload
 
-    if (!newPayload.listClientOrderId) {
-        newPayload.listClientOrderId = spotP()
-    }
+    const tagged = withClientIds(
+        newPayload,
+        ['listClientOrderId', 'limitClientOrderId', 'stopClientOrderId'],
+        spotP,
+    )
 
     return (
-        checkParams('order', newPayload, ['symbol', 'side', 'quantity', 'price', 'stopPrice']) &&
-        privCall(url, newPayload, 'POST')
+        checkParams('order', tagged, ['symbol', 'side', 'quantity', 'price', 'stopPrice']) &&
+        privCall(url, tagged, 'POST')
     )
 }
 
@@ -465,12 +571,16 @@ export default opts => {
     }
 
     const pubCall = publicCall({ ...opts, endpoints })
-    const deliveryPubCall = publicCall({
-        ...opts,
-        endpoints: { futures: endpoints.delivery },
-    })
+    // Used for the `/futures/data/*` statistics of COIN-M futures
+    const deliveryPubCall = publicCall({ ...opts, endpoints, forceDelivery: true })
     const privCall = privateCall({ ...opts, endpoints, pubCall })
     const kCall = keyCall({ ...opts, pubCall })
+    // MARKET_DATA endpoints: the API key is sent when available, but is not mandatory
+    const optKeyCall = (path, data, method = 'GET') =>
+        opts && opts.apiKey ? kCall(path, data, method) : pubCall(path, data, method)
+    // USER_STREAM endpoints: API key only, no signature
+    const streamCall = (path, data, method) =>
+        data ? privCall(path, data, method, false, true) : privCall(path, null, method, true)
 
     return {
         // Generic endpoints
@@ -497,13 +607,25 @@ export default opts => {
                 ),
             ),
         avgPrice: payload => pubCall('/api/v3/avgPrice', payload),
-        allBookTickers: () =>
-            pubCall('/api/v3/ticker/bookTicker').then(r =>
+        allBookTickers: payload =>
+            pubCall('/api/v3/ticker/bookTicker', payload).then(r =>
                 (Array.isArray(r) ? r : [r]).reduce(
                     (out, cur) => ((out[cur.symbol] = cur), out),
                     {},
                 ),
             ),
+
+        executionRules: payload => pubCall('/api/v3/executionRules', payload),
+        uiCandles: payload => candles(pubCall, payload, '/api/v3/uiKlines'),
+        ticker24hr: payload => pubCall('/api/v3/ticker/24hr', payload),
+        tickerPrice: payload => pubCall('/api/v3/ticker/price', payload),
+        bookTicker: payload => pubCall('/api/v3/ticker/bookTicker', payload),
+        rollingWindowTicker: payload => pubCall('/api/v3/ticker', payload),
+        tradingDayTicker: payload => pubCall('/api/v3/ticker/tradingDay', payload),
+        referencePrice: payload => pubCall('/api/v3/referencePrice', payload),
+        referencePriceCalculation: payload =>
+            pubCall('/api/v3/referencePrice/calculation', payload),
+        historicalBlockTrades: payload => optKeyCall('/api/v3/historicalBlockTrades', payload),
 
         // Order endpoints
         order: payload => order(privCall, payload, '/api/v3/order'),
@@ -518,6 +640,47 @@ export default opts => {
         openOrders: payload => privCall('/api/v3/openOrders', payload),
         allOrders: payload => privCall('/api/v3/allOrders', payload),
         allOrdersOCO: payload => privCall('/api/v3/allOrderList', payload),
+
+        // Order lists, SOR and order/account queries
+        orderListOco: payload =>
+            orderList(
+                privCall,
+                payload,
+                '/api/v3/orderList/oco',
+                ['above', 'below'],
+                ['symbol', 'side', 'quantity', 'aboveType', 'belowType'],
+            ),
+        orderListOto: payload =>
+            orderList(privCall, payload, '/api/v3/orderList/oto', ['working', 'pending']),
+        orderListOtoco: payload =>
+            orderList(privCall, payload, '/api/v3/orderList/otoco', [
+                'working',
+                'pendingAbove',
+                'pendingBelow',
+            ]),
+        orderListOpo: payload =>
+            orderList(privCall, payload, '/api/v3/orderList/opo', ['working', 'pending']),
+        orderListOpoco: payload =>
+            orderList(privCall, payload, '/api/v3/orderList/opoco', [
+                'working',
+                'pendingAbove',
+                'pendingBelow',
+            ]),
+        sorOrder: payload => order(privCall, payload, '/api/v3/sor/order'),
+        sorOrderTest: payload => order(privCall, payload, '/api/v3/sor/order/test'),
+        orderAmendKeepPriority: payload =>
+            privCall(
+                '/api/v3/order/amend/keepPriority',
+                withClientIds(payload, ['newClientOrderId'], spotP),
+                'PUT',
+            ),
+        orderAmendments: payload => privCall('/api/v3/order/amendments', payload),
+        openOrderLists: payload => privCall('/api/v3/openOrderList', payload),
+        orderRateLimit: payload => privCall('/api/v3/rateLimit/order', payload),
+        accountCommission: payload => privCall('/api/v3/account/commission', payload),
+        myAllocations: payload => privCall('/api/v3/myAllocations', payload),
+        myPreventedMatches: payload => privCall('/api/v3/myPreventedMatches', payload),
+        myFilters: payload => privCall('/api/v3/myFilters', payload),
 
         // Account endpoints
         accountInfo: payload => privCall('/api/v3/account', payload),
@@ -537,6 +700,72 @@ export default opts => {
         getBnbBurn: payload => privCall('/sapi/v1/bnbBurn', payload),
         setBnbBurn: payload => privCall('/sapi/v1/bnbBurn', payload, 'POST'),
         capitalConfigs: () => privCall('/sapi/v1/capital/config/getall'),
+
+        // Wallet endpoints
+        systemStatus: payload => optKeyCall('/sapi/v1/system/status', payload),
+        accountStatus: payload => privCall('/sapi/v1/account/status', payload),
+        accountApiTradingStatus: payload => privCall('/sapi/v1/account/apiTradingStatus', payload),
+        walletAccountInfo: payload => privCall('/sapi/v1/account/info', payload),
+        enableFastWithdrawSwitch: payload =>
+            privCall('/sapi/v1/account/enableFastWithdrawSwitch', payload, 'POST'),
+        disableFastWithdrawSwitch: payload =>
+            privCall('/sapi/v1/account/disableFastWithdrawSwitch', payload, 'POST'),
+        userAsset: payload => privCall('/sapi/v3/asset/getUserAsset', payload, 'POST'),
+        walletBalance: payload => privCall('/sapi/v1/asset/wallet/balance', payload),
+        assetDividend: payload => privCall('/sapi/v1/asset/assetDividend', payload),
+        dustAssets: payload => privCall('/sapi/v1/asset/dust-btc', payload, 'POST'),
+        dustConvert: payload => privCall('/sapi/v1/asset/dust-convert/convert', payload, 'POST'),
+        dustConvertibleAssets: payload =>
+            privCall('/sapi/v1/asset/dust-convert/query-convertible-assets', payload, 'POST'),
+        cloudMiningHistory: payload =>
+            privCall('/sapi/v1/asset/ledger-transfer/cloud-mining/queryByPage', payload),
+        custodyTransferHistory: payload =>
+            privCall('/sapi/v1/asset/custody/transfer-history', payload),
+        spotOpenSymbolList: payload => optKeyCall('/sapi/v1/spot/open-symbol-list', payload),
+        spotAssetTags: payload => optKeyCall('/sapi/v1/spot/asset/tags', payload),
+        spotDelistSchedule: payload => optKeyCall('/sapi/v1/spot/delist-schedule', payload),
+        depositAddressList: payload => privCall('/sapi/v1/capital/deposit/address/list', payload),
+        withdrawAddressList: payload => privCall('/sapi/v1/capital/withdraw/address/list', payload),
+        withdrawQuota: payload => privCall('/sapi/v1/capital/withdraw/quota', payload),
+        depositCreditApply: payload =>
+            privCall('/sapi/v1/capital/deposit/credit-apply', payload, 'POST'),
+        addressVerifyList: payload => privCall('/sapi/v1/addressVerify/list', payload),
+        travelRuleWithdraw: payload =>
+            privCall('/sapi/v1/localentity/withdraw/apply', payload, 'POST'),
+        travelRuleWithdrawHistory: payload =>
+            privCall('/sapi/v1/localentity/withdraw/history', payload),
+        travelRuleWithdrawHistoryV2: payload =>
+            privCall('/sapi/v2/localentity/withdraw/history', payload),
+        travelRuleDepositHistory: payload =>
+            privCall('/sapi/v1/localentity/deposit/history', payload),
+        travelRuleDepositHistoryV2: payload =>
+            privCall('/sapi/v2/localentity/deposit/history', payload),
+        travelRuleDepositProvideInfo: payload =>
+            privCall('/sapi/v1/localentity/deposit/provide-info', payload, 'PUT'),
+        travelRuleDepositProvideInfoV2: payload =>
+            privCall('/sapi/v2/localentity/deposit/provide-info', payload, 'PUT'),
+        travelRuleBrokerWithdraw: payload =>
+            privCall('/sapi/v1/localentity/broker/withdraw/apply', payload, 'POST'),
+        travelRuleBrokerDepositProvideInfo: payload =>
+            privCall('/sapi/v1/localentity/broker/deposit/provide-info', payload, 'PUT'),
+        travelRuleQuestionnaireRequirements: payload =>
+            privCall('/sapi/v1/localentity/questionnaire-requirements', payload),
+        travelRuleVaspList: payload => privCall('/sapi/v1/localentity/vasp', payload),
+        travelRuleCountryList: payload => privCall('/sapi/v1/localentity/country/list', payload),
+        travelRuleRegionList: payload => privCall('/sapi/v1/localentity/region/list', payload),
+
+        // Convert endpoints
+        convertExchangeInfo: payload => optKeyCall('/sapi/v1/convert/exchangeInfo', payload),
+        convertAssetInfo: payload => privCall('/sapi/v1/convert/assetInfo', payload),
+        convertGetQuote: payload => privCall('/sapi/v1/convert/getQuote', payload, 'POST'),
+        convertAcceptQuote: payload => privCall('/sapi/v1/convert/acceptQuote', payload, 'POST'),
+        convertOrderStatus: payload => privCall('/sapi/v1/convert/orderStatus', payload),
+        convertLimitPlaceOrder: payload =>
+            privCall('/sapi/v1/convert/limit/placeOrder', payload, 'POST'),
+        convertLimitCancelOrder: payload =>
+            privCall('/sapi/v1/convert/limit/cancelOrder', payload, 'POST'),
+        convertLimitOpenOrders: payload =>
+            privCall('/sapi/v1/convert/limit/queryOpenOrders', payload),
 
         // User Data Stream endpoints
         getDataStream: () => privCall('/api/v3/userDataStream', null, 'POST', true),
@@ -558,7 +787,7 @@ export default opts => {
         // Futures endpoints
         futuresPing: () => pubCall('/fapi/v1/ping').then(() => true),
         futuresTime: () => pubCall('/fapi/v1/time').then(r => r.serverTime),
-        futuresExchangeInfo: () => pubCall('/fapi/v1/exchangeInfo'),
+        futuresExchangeInfo: payload => pubCall('/fapi/v1/exchangeInfo', payload),
         futuresBook: payload => book(pubCall, payload, '/fapi/v1/depth'),
         futuresAggTrades: payload => aggTrades(pubCall, payload, '/fapi/v1/aggTrades'),
         futuresMarkPrice: payload => pubCall('/fapi/v1/premiumIndex', payload),
@@ -578,8 +807,8 @@ export default opts => {
                     {},
                 ),
             ),
-        futuresAllBookTickers: () =>
-            pubCall('/fapi/v1/ticker/bookTicker').then(r =>
+        futuresAllBookTickers: payload =>
+            pubCall('/fapi/v1/ticker/bookTicker', payload).then(r =>
                 (Array.isArray(r) ? r : [r]).reduce(
                     (out, cur) => ((out[cur.symbol] = cur), out),
                     {},
@@ -625,7 +854,8 @@ export default opts => {
             }
             return privCall('/fapi/v1/order', payload, 'PUT')
         },
-        futuresBatchOrders: payload => privCall('/fapi/v1/batchOrders', payload, 'POST'),
+        futuresBatchOrders: payload =>
+            privCall('/fapi/v1/batchOrders', batchPayload(payload, futuresP), 'POST'),
         futuresGetOrder: payload => {
             // Check if this is a request for a conditional/algo order
             const isConditional = payload?.conditional
@@ -715,16 +945,65 @@ export default opts => {
         futuresSymbolAdlRisk: payload => pubCall('/fapi/v1/symbolAdlRisk', payload),
         futuresCommissionRate: payload => privCall('/fapi/v1/commissionRate', payload),
 
+        // Futures market data
+        futuresTradesHistory: payload =>
+            checkParams('tradesHistory', payload, ['symbol']) &&
+            kCall('/fapi/v1/historicalTrades', payload),
+        futuresContinuousCandles: payload => candles(pubCall, payload, '/fapi/v1/continuousKlines'),
+        futuresPremiumIndexCandles: payload =>
+            candles(pubCall, payload, '/fapi/v1/premiumIndexKlines'),
+        futuresPriceTicker: payload => pubCall('/fapi/v2/ticker/price', payload),
+        futuresFundingInfo: payload => pubCall('/fapi/v1/fundingInfo', payload),
+        futuresOpenInterest: payload => pubCall('/fapi/v1/openInterest', payload),
+        futuresOpenInterestHistory: payload => pubCall('/futures/data/openInterestHist', payload),
+        futuresTopLongShortAccountRatio: payload =>
+            pubCall('/futures/data/topLongShortAccountRatio', payload),
+        futuresTopLongShortPositionRatio: payload =>
+            pubCall('/futures/data/topLongShortPositionRatio', payload),
+        futuresTakerBuySellVolume: payload => pubCall('/futures/data/takerlongshortRatio', payload),
+        futuresBasis: payload => pubCall('/futures/data/basis', payload),
+        futuresDeliveryPrice: payload => pubCall('/futures/data/delivery-price', payload),
+        futuresIndexInfo: payload => pubCall('/fapi/v1/indexInfo', payload),
+        futuresAssetIndex: payload => pubCall('/fapi/v1/assetIndex', payload),
+        futuresConstituents: payload => pubCall('/fapi/v1/constituents', payload),
+        futuresInsuranceBalance: payload => pubCall('/fapi/v1/insuranceBalance', payload),
+        futuresTradingSchedule: payload => pubCall('/fapi/v1/tradingSchedule', payload),
+        futuresConvertExchangeInfo: payload => pubCall('/fapi/v1/convert/exchangeInfo', payload),
+
+        // Futures account & trade
+        futuresOrderTest: payload => order(privCall, payload, '/fapi/v1/order/test'),
+        futuresUpdateBatchOrders: payload =>
+            privCall('/fapi/v1/batchOrders', batchPayload(payload), 'PUT'),
+        futuresOrderAmendments: payload => privCall('/fapi/v1/orderAmendment', payload),
+        futuresCountdownCancelAll: payload =>
+            privCall('/fapi/v1/countdownCancelAll', payload, 'POST'),
+        futuresOpenOrder: payload => privCall('/fapi/v1/openOrder', payload),
+        futuresForceOrders: payload => privCall('/fapi/v1/forceOrders', payload),
+        futuresAdlQuantile: payload => privCall('/fapi/v1/adlQuantile', payload),
+        futuresPositionRiskV3: payload => privCall('/fapi/v3/positionRisk', payload),
+        futuresAccountInfoV3: payload => privCall('/fapi/v3/account', payload),
+        futuresAccountBalanceV3: payload => privCall('/fapi/v3/balance', payload),
+        futuresAccountConfig: payload => privCall('/fapi/v1/accountConfig', payload),
+        futuresSymbolConfig: payload => privCall('/fapi/v1/symbolConfig', payload),
+        futuresApiTradingStatus: payload => privCall('/fapi/v1/apiTradingStatus', payload),
+        futuresOrderRateLimit: payload => privCall('/fapi/v1/rateLimit/order', payload),
+        futuresGetFeeBurn: payload => privCall('/fapi/v1/feeBurn', payload),
+        futuresSetFeeBurn: payload => privCall('/fapi/v1/feeBurn', payload, 'POST'),
+        futuresPmAccountInfo: payload => privCall('/fapi/v1/pmAccountInfo', payload),
+        futuresStockContract: payload => privCall('/fapi/v1/stock/contract', payload, 'POST'),
+        futuresOrderHistoryDownloadId: payload => privCall('/fapi/v1/order/asyn', payload),
+        futuresOrderHistoryDownloadLink: payload => privCall('/fapi/v1/order/asyn/id', payload),
+        futuresTradeHistoryDownloadId: payload => privCall('/fapi/v1/trade/asyn', payload),
+        futuresTradeHistoryDownloadLink: payload => privCall('/fapi/v1/trade/asyn/id', payload),
+        futuresIncomeHistoryDownloadId: payload => privCall('/fapi/v1/income/asyn', payload),
+        futuresIncomeHistoryDownloadLink: payload => privCall('/fapi/v1/income/asyn/id', payload),
+        futuresConvertGetQuote: payload => privCall('/fapi/v1/convert/getQuote', payload, 'POST'),
+        futuresConvertAcceptQuote: payload =>
+            privCall('/fapi/v1/convert/acceptQuote', payload, 'POST'),
+        futuresConvertOrderStatus: payload => privCall('/fapi/v1/convert/orderStatus', payload),
+
         // Algo Orders (Conditional Orders)
-        futuresCreateAlgoOrder: payload => {
-            if (!payload.clientAlgoId) {
-                payload.clientAlgoId = futuresP()
-            }
-            if (!payload.algoType) {
-                payload.algoType = 'CONDITIONAL'
-            }
-            return privCall('/fapi/v1/algoOrder', payload, 'POST')
-        },
+        futuresCreateAlgoOrder: payload => algoOrder(privCall, payload, '/fapi/v1/algoOrder'),
         futuresCancelAlgoOrder: payload => privCall('/fapi/v1/algoOrder', payload, 'DELETE'),
         futuresCancelAllAlgoOpenOrders: payload =>
             privCall('/fapi/v1/algoOpenOrders', payload, 'DELETE'),
@@ -749,15 +1028,15 @@ export default opts => {
         deliveryTrades: payload =>
             checkParams('trades', payload, ['symbol']) && pubCall('/dapi/v1/trades', payload),
         deliveryDailyStats: payload => pubCall('/dapi/v1/ticker/24hr', payload),
-        deliveryPrices: () =>
-            pubCall('/dapi/v1/ticker/price').then(r =>
+        deliveryPrices: payload =>
+            pubCall('/dapi/v1/ticker/price', payload).then(r =>
                 (Array.isArray(r) ? r : [r]).reduce(
                     (out, cur) => ((out[cur.symbol] = cur.price), out),
                     {},
                 ),
             ),
-        deliveryAllBookTickers: () =>
-            pubCall('/dapi/v1/ticker/bookTicker').then(r =>
+        deliveryAllBookTickers: payload =>
+            pubCall('/dapi/v1/ticker/bookTicker', payload).then(r =>
                 (Array.isArray(r) ? r : [r]).reduce(
                     (out, cur) => ((out[cur.symbol] = cur), out),
                     {},
@@ -767,7 +1046,8 @@ export default opts => {
             checkParams('fundingRate', payload, ['symbol']) &&
             pubCall('/dapi/v1/fundingRate', payload),
         deliveryOrder: payload => order(privCall, payload, '/dapi/v1/order'),
-        deliveryBatchOrders: payload => privCall('/dapi/v1/batchOrders', payload, 'POST'),
+        deliveryBatchOrders: payload =>
+            privCall('/dapi/v1/batchOrders', batchPayload(payload, futuresP), 'POST'),
         deliveryGetOrder: payload => privCall('/dapi/v1/order', payload),
         deliveryCancelOrder: payload => privCall('/dapi/v1/order', payload, 'DELETE'),
         deliveryCancelAllOpenOrders: payload =>
@@ -789,20 +1069,107 @@ export default opts => {
         deliveryMarginHistory: payload => privCall('/dapi/v1/positionMargin/history', payload),
         deliveryIncome: payload => privCall('/dapi/v1/income', payload),
 
+        // Delivery market data
+        deliveryTradesHistory: payload =>
+            checkParams('tradesHistory', payload, ['symbol']) &&
+            kCall('/dapi/v1/historicalTrades', payload),
+        deliveryContinuousCandles: payload =>
+            candles(pubCall, payload, '/dapi/v1/continuousKlines'),
+        deliveryPremiumIndexCandles: payload =>
+            candles(pubCall, payload, '/dapi/v1/premiumIndexKlines'),
+        deliveryFundingInfo: payload => pubCall('/dapi/v1/fundingInfo', payload),
+        deliveryOpenInterest: payload => pubCall('/dapi/v1/openInterest', payload),
+        deliveryOpenInterestHistory: payload =>
+            deliveryPubCall('/futures/data/openInterestHist', payload),
+        deliveryTopLongShortAccountRatio: payload =>
+            deliveryPubCall('/futures/data/topLongShortAccountRatio', payload),
+        deliveryTopLongShortPositionRatio: payload =>
+            deliveryPubCall('/futures/data/topLongShortPositionRatio', payload),
+        deliveryTakerBuySellVolume: payload =>
+            deliveryPubCall('/futures/data/takerBuySellVol', payload),
+        deliveryBasis: payload => deliveryPubCall('/futures/data/basis', payload),
+        deliveryConstituents: payload => pubCall('/dapi/v1/constituents', payload),
+
+        // Delivery account & trade
+        deliveryUpdateOrder: payload => privCall('/dapi/v1/order', payload, 'PUT'),
+        deliveryUpdateBatchOrders: payload =>
+            privCall('/dapi/v1/batchOrders', batchPayload(payload), 'PUT'),
+        deliveryOrderAmendments: payload => privCall('/dapi/v1/orderAmendment', payload),
+        deliveryCountdownCancelAll: payload =>
+            privCall('/dapi/v1/countdownCancelAll', payload, 'POST'),
+        deliveryOpenOrder: payload => privCall('/dapi/v1/openOrder', payload),
+        deliveryForceOrders: payload => privCall('/dapi/v1/forceOrders', payload),
+        deliveryAdlQuantile: payload => privCall('/dapi/v1/adlQuantile', payload),
+        deliveryCreateAlgoOrder: payload => algoOrder(privCall, payload, '/dapi/v1/algoOrder'),
+        deliveryCancelAlgoOrder: payload => privCall('/dapi/v1/algoOrder', payload, 'DELETE'),
+        deliveryCancelAllAlgoOpenOrders: payload =>
+            privCall('/dapi/v1/algoOpenOrders', payload, 'DELETE'),
+        deliveryGetAlgoOrder: payload => privCall('/dapi/v1/algoOrder', payload),
+        deliveryGetOpenAlgoOrders: payload => privCall('/dapi/v1/openAlgoOrders', payload),
+        deliveryGetAllAlgoOrders: payload => privCall('/dapi/v1/allAlgoOrders', payload),
+        deliveryLeverageBracketV2: payload => privCall('/dapi/v2/leverageBracket', payload),
+        deliveryCommissionRate: payload => privCall('/dapi/v1/commissionRate', payload),
+        deliveryOrderHistoryDownloadId: payload => privCall('/dapi/v1/order/asyn', payload),
+        deliveryOrderHistoryDownloadLink: payload => privCall('/dapi/v1/order/asyn/id', payload),
+        deliveryTradeHistoryDownloadId: payload => privCall('/dapi/v1/trade/asyn', payload),
+        deliveryTradeHistoryDownloadLink: payload => privCall('/dapi/v1/trade/asyn/id', payload),
+        deliveryIncomeHistoryDownloadId: payload => privCall('/dapi/v1/income/asyn', payload),
+        deliveryIncomeHistoryDownloadLink: payload => privCall('/dapi/v1/income/asyn/id', payload),
+
         // PAPI endpoints
         papiPing: () => privCall('/papi/v1/ping'),
         papiAccount: () => privCall('/papi/v1/account'),
         papiBalance: payload => privCall('/papi/v1/balance', payload),
-        papiUmOrder: payload => privCall('/papi/v1/um/order', payload),
+        papiUmOrder: payload =>
+            privCall(
+                '/papi/v1/um/order',
+                withClientIds(payload, ['newClientOrderId'], clientIdFor('/papi/v1/um/order')),
+                'POST',
+            ),
         papiUmConditionalOrder: payload =>
-            privCall('/papi/v1/um/conditional/order', payload, 'POST'),
-        papiCmOrder: payload => privCall('/papi/v1/cm/order', payload, 'POST'),
+            privCall(
+                '/papi/v1/um/conditional/order',
+                withClientIds(
+                    payload,
+                    ['newClientStrategyId'],
+                    clientIdFor('/papi/v1/um/conditional/order'),
+                ),
+                'POST',
+            ),
+        papiCmOrder: payload =>
+            privCall(
+                '/papi/v1/cm/order',
+                withClientIds(payload, ['newClientOrderId'], clientIdFor('/papi/v1/cm/order')),
+                'POST',
+            ),
         papiCmConditionalOrder: payload =>
-            privCall('/papi/v1/cm/conditional/order', payload, 'POST'),
-        papiMarginOrder: payload => privCall('/papi/v1/margin/order', payload, 'POST'),
+            privCall(
+                '/papi/v1/cm/conditional/order',
+                withClientIds(
+                    payload,
+                    ['newClientStrategyId'],
+                    clientIdFor('/papi/v1/cm/conditional/order'),
+                ),
+                'POST',
+            ),
+        papiMarginOrder: payload =>
+            privCall(
+                '/papi/v1/margin/order',
+                withClientIds(payload, ['newClientOrderId'], clientIdFor('/papi/v1/margin/order')),
+                'POST',
+            ),
         papiMarginLoan: payload => privCall('/papi/v1/marginLoan', payload, 'POST'),
         papiRepayLoan: payload => privCall('/papi/v1/repayLoan', payload, 'POST'),
-        papiMarginOrderOco: payload => privCall('/papi/v1/margin/order/oco', payload, 'POST'),
+        papiMarginOrderOco: payload =>
+            privCall(
+                '/papi/v1/margin/order/oco',
+                withClientIds(
+                    payload,
+                    ['listClientOrderId', 'limitClientOrderId', 'stopClientOrderId'],
+                    spotP,
+                ),
+                'POST',
+            ),
         papiUmCancelOrder: payload => privCall('/papi/v1/um/order', payload, 'DELETE'),
         papiUmCancelAllOpenOrders: payload =>
             privCall('/papi/v1/um/allOpenOrders', payload, 'DELETE'),
@@ -868,6 +1235,78 @@ export default opts => {
         papiMarginGetMyTrades: payload => privCall('/papi/v1/margin/myTrades', payload),
         papiMarginRepayDebt: payload => privCall('/papi/v1/margin/repay-debt', payload, 'POST'),
 
+        papiUmAccount: payload => privCall('/papi/v1/um/account', payload),
+        papiUmAccountV2: payload => privCall('/papi/v2/um/account', payload),
+        papiCmAccount: payload => privCall('/papi/v1/cm/account', payload),
+        papiUmPositionRisk: payload => privCall('/papi/v1/um/positionRisk', payload),
+        papiCmPositionRisk: payload => privCall('/papi/v1/cm/positionRisk', payload),
+        papiUmAccountConfig: payload => privCall('/papi/v1/um/accountConfig', payload),
+        papiUmSymbolConfig: payload => privCall('/papi/v1/um/symbolConfig', payload),
+        papiUmLeverage: payload => privCall('/papi/v1/um/leverage', payload, 'POST'),
+        papiCmLeverage: payload => privCall('/papi/v1/cm/leverage', payload, 'POST'),
+        papiUmLeverageBracket: payload => privCall('/papi/v1/um/leverageBracket', payload),
+        papiCmLeverageBracket: payload => privCall('/papi/v1/cm/leverageBracket', payload),
+        papiUmPositionMode: payload => privCall('/papi/v1/um/positionSide/dual', payload),
+        papiUmPositionModeChange: payload =>
+            privCall('/papi/v1/um/positionSide/dual', payload, 'POST'),
+        papiCmPositionMode: payload => privCall('/papi/v1/cm/positionSide/dual', payload),
+        papiCmPositionModeChange: payload =>
+            privCall('/papi/v1/cm/positionSide/dual', payload, 'POST'),
+        papiUmCommissionRate: payload => privCall('/papi/v1/um/commissionRate', payload),
+        papiCmCommissionRate: payload => privCall('/papi/v1/cm/commissionRate', payload),
+        papiUmIncome: payload => privCall('/papi/v1/um/income', payload),
+        papiCmIncome: payload => privCall('/papi/v1/cm/income', payload),
+        papiUmApiTradingStatus: payload => privCall('/papi/v1/um/apiTradingStatus', payload),
+        papiOrderRateLimit: payload => privCall('/papi/v1/rateLimit/order', payload),
+        papiUmAlgoOrder: payload => algoOrder(privCall, payload, '/papi/v1/um/algo/order'),
+        papiCmAlgoOrder: payload => algoOrder(privCall, payload, '/papi/v1/cm/algo/order'),
+        papiUmCancelAlgoOrder: payload => privCall('/papi/v1/um/algo/order', payload, 'DELETE'),
+        papiCmCancelAlgoOrder: payload => privCall('/papi/v1/cm/algo/order', payload, 'DELETE'),
+        papiUmCancelAllAlgoOpenOrders: payload =>
+            privCall('/papi/v1/um/algo/allOpenOrders', payload, 'DELETE'),
+        papiCmCancelAllAlgoOpenOrders: payload =>
+            privCall('/papi/v1/cm/algo/allOpenOrders', payload, 'DELETE'),
+        papiUmGetAlgoOrder: payload => privCall('/papi/v1/um/algo/algoOrder', payload),
+        papiCmGetAlgoOrder: payload => privCall('/papi/v1/cm/algo/algoOrder', payload),
+        papiUmGetOpenAlgoOrders: payload => privCall('/papi/v1/um/algo/openAlgoOrders', payload),
+        papiCmGetOpenAlgoOrders: payload => privCall('/papi/v1/cm/algo/openAlgoOrders', payload),
+        papiUmGetAllAlgoOrders: payload => privCall('/papi/v1/um/algo/allAlgoOrders', payload),
+        papiCmGetAllAlgoOrders: payload => privCall('/papi/v1/cm/algo/allAlgoOrders', payload),
+        papiUmStockContract: payload => privCall('/papi/v1/um/stock/contract', payload, 'POST'),
+        papiMarginMaxBorrow: payload => privCall('/papi/v1/margin/maxBorrowable', payload),
+        papiMarginMaxWithdraw: payload => privCall('/papi/v1/margin/maxWithdraw', payload),
+        papiMarginLoanHistory: payload => privCall('/papi/v1/margin/marginLoan', payload),
+        papiMarginRepayHistory: payload => privCall('/papi/v1/margin/repayLoan', payload),
+        papiMarginInterestHistory: payload =>
+            privCall('/papi/v1/margin/marginInterestHistory', payload),
+        papiNegativeBalanceInterestHistory: payload =>
+            privCall('/papi/v1/portfolio/interest-history', payload),
+        papiNegativeBalanceExchangeRecord: payload =>
+            privCall('/papi/v1/portfolio/negative-balance-exchange-record', payload),
+        papiRepayFuturesNegativeBalance: payload =>
+            privCall('/papi/v1/repay-futures-negative-balance', payload, 'POST'),
+        papiGetAutoRepayFutures: payload => privCall('/papi/v1/repay-futures-switch', payload),
+        papiSetAutoRepayFutures: payload =>
+            privCall('/papi/v1/repay-futures-switch', payload, 'POST'),
+        papiBnbTransfer: payload => privCall('/papi/v1/bnb-transfer', payload, 'POST'),
+        papiAutoCollection: payload => privCall('/papi/v1/auto-collection', payload, 'POST'),
+        papiAssetCollection: payload => privCall('/papi/v1/asset-collection', payload, 'POST'),
+        papiUmOrderHistoryDownloadId: payload => privCall('/papi/v1/um/order/asyn', payload),
+        papiUmOrderHistoryDownloadLink: payload => privCall('/papi/v1/um/order/asyn/id', payload),
+        papiUmTradeHistoryDownloadId: payload => privCall('/papi/v1/um/trade/asyn', payload),
+        papiUmTradeHistoryDownloadLink: payload => privCall('/papi/v1/um/trade/asyn/id', payload),
+        papiUmIncomeHistoryDownloadId: payload => privCall('/papi/v1/um/income/asyn', payload),
+        papiUmIncomeHistoryDownloadLink: payload => privCall('/papi/v1/um/income/asyn/id', payload),
+        papiCmOrderHistoryDownloadId: payload => privCall('/papi/v1/cm/order/asyn', payload),
+        papiCmOrderHistoryDownloadLink: payload => privCall('/papi/v1/cm/order/asyn/id', payload),
+        papiCmTradeHistoryDownloadId: payload => privCall('/papi/v1/cm/trade/asyn', payload),
+        papiCmTradeHistoryDownloadLink: payload => privCall('/papi/v1/cm/trade/asyn/id', payload),
+        papiCmIncomeHistoryDownloadId: payload => privCall('/papi/v1/cm/income/asyn', payload),
+        papiCmIncomeHistoryDownloadLink: payload => privCall('/papi/v1/cm/income/asyn/id', payload),
+        papiGetDataStream: () => streamCall('/papi/v1/listenKey', null, 'POST'),
+        papiKeepDataStream: () => streamCall('/papi/v1/listenKey', null, 'PUT'),
+        papiCloseDataStream: () => streamCall('/papi/v1/listenKey', null, 'DELETE'),
+
         // Margin endpoints
         marginAllOrders: payload => privCall('/sapi/v1/margin/allOrders', payload),
         marginOrder: payload => order(privCall, payload, '/sapi/v1/margin/order'),
@@ -880,8 +1319,19 @@ export default opts => {
             privCall('/sapi/v1/margin/openOrders', payload, 'DELETE'),
         marginAccountInfo: payload => privCall('/sapi/v1/margin/account', payload),
         marginMyTrades: payload => privCall('/sapi/v1/margin/myTrades', payload),
-        marginRepay: payload => privCall('/sapi/v1/margin/repay', payload, 'POST'),
-        marginLoan: payload => privCall('/sapi/v1/margin/loan', payload, 'POST'),
+        // `/sapi/v1/margin/loan` and `/sapi/v1/margin/repay` were replaced by `borrow-repay`
+        marginRepay: payload =>
+            privCall(
+                '/sapi/v1/margin/borrow-repay',
+                { isIsolated: 'FALSE', ...payload, type: 'REPAY' },
+                'POST',
+            ),
+        marginLoan: payload =>
+            privCall(
+                '/sapi/v1/margin/borrow-repay',
+                { isIsolated: 'FALSE', ...payload, type: 'BORROW' },
+                'POST',
+            ),
         marginCapitalFlow: payload => privCall('/sapi/v1/margin/capital-flow', payload),
         marginInterestHistory: payload => privCall('/sapi/v1/margin/interestHistory', payload),
         marginIsolatedAccount: payload => privCall('/sapi/v1/margin/isolated/account', payload),
@@ -900,6 +1350,82 @@ export default opts => {
         isolatedMarginAccount: payload => privCall('/sapi/v1/margin/isolated/account', payload),
         marginAccount: () => privCall('/sapi/v1/margin/account'),
 
+        marginBorrowRepay: payload => privCall('/sapi/v1/margin/borrow-repay', payload, 'POST'),
+        marginBorrowRepayHistory: payload => privCall('/sapi/v1/margin/borrow-repay', payload),
+        marginTransferHistory: payload => privCall('/sapi/v1/margin/transfer', payload),
+        marginMaxTransferable: payload => privCall('/sapi/v1/margin/maxTransferable', payload),
+        marginSetMaxLeverage: payload => privCall('/sapi/v1/margin/max-leverage', payload, 'POST'),
+        marginTradeCoeff: payload => privCall('/sapi/v1/margin/tradeCoeff', payload),
+        marginCapitalFlowV2: payload => privCall('/sapi/v2/margin/capital-flow', payload),
+        marginCrossFeeData: payload => privCall('/sapi/v1/margin/crossMarginData', payload),
+        marginIsolatedFeeData: payload => privCall('/sapi/v1/margin/isolatedMarginData', payload),
+        marginIsolatedAccountLimit: payload =>
+            privCall('/sapi/v1/margin/isolated/accountLimit', payload),
+        marginIsolatedTier: payload => privCall('/sapi/v1/margin/isolatedMarginTier', payload),
+        marginNextHourlyInterestRate: payload =>
+            privCall('/sapi/v1/margin/next-hourly-interest-rate', payload),
+        marginInterestRateHistory: payload =>
+            privCall('/sapi/v1/margin/interestRateHistory', payload),
+        marginAllAssets: payload => optKeyCall('/sapi/v1/margin/allAssets', payload),
+        marginAllPairs: payload => optKeyCall('/sapi/v1/margin/allPairs', payload),
+        marginPriceIndex: payload => optKeyCall('/sapi/v1/margin/priceIndex', payload),
+        marginCrossCollateralRatio: payload =>
+            optKeyCall('/sapi/v1/margin/crossMarginCollateralRatio', payload),
+        marginLeverageBracket: payload => optKeyCall('/sapi/v1/margin/leverageBracket', payload),
+        marginRiskBasedLiquidationRatio: payload =>
+            optKeyCall('/sapi/v1/margin/risk-based-liquidation-ratio', payload),
+        marginRestrictedAssets: payload => optKeyCall('/sapi/v1/margin/restricted-asset', payload),
+        marginAvailableInventory: payload =>
+            privCall('/sapi/v1/margin/available-inventory', payload),
+        marginDelistSchedule: payload => optKeyCall('/sapi/v1/margin/delist-schedule', payload),
+        marginListSchedule: payload => optKeyCall('/sapi/v1/margin/list-schedule', payload),
+        marginLimitPricePairs: payload => optKeyCall('/sapi/v1/margin/limit-price-pairs', payload),
+        marginOrderOto: payload =>
+            orderList(privCall, payload, '/sapi/v1/margin/order/oto', ['working', 'pending']),
+        marginOrderOtoco: payload =>
+            orderList(privCall, payload, '/sapi/v1/margin/order/otoco', [
+                'working',
+                'pendingAbove',
+                'pendingBelow',
+            ]),
+        marginCancelOrderOco: payload => privCall('/sapi/v1/margin/orderList', payload, 'DELETE'),
+        marginAllOrdersOco: payload => privCall('/sapi/v1/margin/allOrderList', payload),
+        marginOpenOrdersOco: payload => privCall('/sapi/v1/margin/openOrderList', payload),
+        marginOpenOrdersOto: payload => privCall('/sapi/v1/margin/oto/openOrderList', payload),
+        marginOrderRateLimit: payload => privCall('/sapi/v1/margin/rateLimit/order', payload),
+        marginMyPreventedMatches: payload =>
+            privCall('/sapi/v1/margin/myPreventedMatches', payload),
+        marginForceLiquidationRecord: payload =>
+            privCall('/sapi/v1/margin/forceLiquidationRec', payload),
+        marginManualLiquidation: payload =>
+            privCall('/sapi/v1/margin/manual-liquidation', payload, 'POST'),
+        marginSmallLiabilityExchangeCoins: payload =>
+            privCall('/sapi/v1/margin/exchange-small-liability', payload),
+        marginSmallLiabilityExchange: payload =>
+            privCall('/sapi/v1/margin/exchange-small-liability', payload, 'POST'),
+        marginSmallLiabilityExchangeHistory: payload =>
+            privCall('/sapi/v1/margin/exchange-small-liability-history', payload),
+        marginLiquidationLoan: payload => privCall('/sapi/v1/margin/liquidation-loan', payload),
+        marginLiquidationLoanRepay: payload =>
+            privCall('/sapi/v1/margin/liquidation-loan/repay', payload, 'POST'),
+        marginLiquidationLoanRepayHistory: payload =>
+            privCall('/sapi/v1/margin/liquidation-loan/repay-history', payload),
+        marginCreateSpecialKey: payload => privCall('/sapi/v1/margin/apiKey', payload, 'POST'),
+        marginGetSpecialKey: payload => privCall('/sapi/v1/margin/apiKey', payload),
+        marginSpecialKeyList: payload => privCall('/sapi/v1/margin/api-key-list', payload),
+        marginDeleteSpecialKey: payload => privCall('/sapi/v1/margin/apiKey', payload, 'DELETE'),
+        marginEditSpecialKeyIp: payload => privCall('/sapi/v1/margin/apiKey/ip', payload, 'PUT'),
+        marginExitSpecialKeyMode: payload =>
+            privCall('/sapi/v1/margin/exit-special-key-mode', payload, 'POST'),
+        marginGetDataStream: () => streamCall('/sapi/v1/margin/listen-key', null, 'POST'),
+        marginKeepDataStream: payload => streamCall('/sapi/v1/margin/listen-key', payload, 'PUT'),
+        marginCloseDataStream: payload =>
+            streamCall('/sapi/v1/margin/listen-key', payload, 'DELETE'),
+        marginGetDataStreamV2: payload => streamCall('/sapi/v2/margin/listen-key', payload, 'POST'),
+        marginKeepDataStreamV2: payload => streamCall('/sapi/v2/margin/listen-key', payload, 'PUT'),
+        marginCloseDataStreamV2: payload =>
+            streamCall('/sapi/v2/margin/listen-key', payload, 'DELETE'),
+
         // Portfolio Margin endpoints
         portfolioMarginAccountInfo: () => privCall('/sapi/v1/portfolio/account'),
         portfolioMarginCollateralRate: () => privCall('/sapi/v1/portfolio/collateralRate'),
@@ -907,6 +1433,44 @@ export default opts => {
         portfolioMarginLoanRepay: payload => privCall('/sapi/v1/portfolio/repay', payload, 'POST'),
         portfolioMarginInterestHistory: payload =>
             privCall('/sapi/v1/portfolio/interest-history', payload),
+
+        portfolioMarginSpanAccountInfo: payload => privCall('/sapi/v2/portfolio/account', payload),
+        portfolioMarginBalance: payload => privCall('/sapi/v1/portfolio/balance', payload),
+        portfolioMarginTieredCollateralRate: payload =>
+            privCall('/sapi/v2/portfolio/collateralRate', payload),
+        portfolioMarginRetailCollateralRate: payload =>
+            optKeyCall('/sapi/v2/portfolio/retail/collateralRate', payload),
+        portfolioMarginAssetIndexPrice: payload =>
+            optKeyCall('/sapi/v1/portfolio/asset-index-price', payload),
+        portfolioMarginAssetLeverage: payload =>
+            privCall('/sapi/v1/portfolio/margin-asset-leverage', payload),
+        portfolioMarginLoanRepayHistory: payload =>
+            privCall('/sapi/v1/portfolio/pmloan-history', payload),
+        portfolioMarginBnbTransfer: payload =>
+            privCall('/sapi/v1/portfolio/bnb-transfer', payload, 'POST'),
+        portfolioMarginGetAutoRepayFutures: payload =>
+            privCall('/sapi/v1/portfolio/repay-futures-switch', payload),
+        portfolioMarginSetAutoRepayFutures: payload =>
+            privCall('/sapi/v1/portfolio/repay-futures-switch', payload, 'POST'),
+        portfolioMarginRepayFuturesNegativeBalance: payload =>
+            privCall('/sapi/v1/portfolio/repay-futures-negative-balance', payload, 'POST'),
+        portfolioMarginAutoCollection: payload =>
+            privCall('/sapi/v1/portfolio/auto-collection', payload, 'POST'),
+        portfolioMarginAssetCollection: payload =>
+            privCall('/sapi/v1/portfolio/asset-collection', payload, 'POST'),
+        portfolioMarginGetMarginCallLevel: payload =>
+            privCall('/sapi/v1/portfolio/margin-call-level', payload),
+        portfolioMarginSetMarginCallLevel: payload =>
+            privCall('/sapi/v1/portfolio/margin-call-level', payload, 'POST'),
+        portfolioMarginDeleteMarginCallLevel: payload =>
+            privCall('/sapi/v1/portfolio/margin-call-level', payload, 'DELETE'),
+        portfolioMarginGetDeltaMode: payload => privCall('/sapi/v1/portfolio/delta-mode', payload),
+        portfolioMarginSetDeltaMode: payload =>
+            privCall('/sapi/v1/portfolio/delta-mode', payload, 'POST'),
+        portfolioMarginEarnAssetBalance: payload =>
+            privCall('/sapi/v1/portfolio/earn-asset-balance', payload),
+        portfolioMarginEarnAssetTransfer: payload =>
+            privCall('/sapi/v1/portfolio/earn-asset-transfer', payload, 'POST'),
 
         // Savings endpoints
         savingsAccount: payload => privCall('/sapi/v1/lending/union/account', payload),
@@ -924,6 +1488,20 @@ export default opts => {
         miningHashrateResaleCancel: payload =>
             privCall('/sapi/v1/mining/hash-transfer/config/cancel', payload, 'POST'),
         miningStatistics: payload => privCall('/sapi/v1/mining/statistics/user/status', payload),
+
+        miningAlgorithms: payload => optKeyCall('/sapi/v1/mining/pub/algoList', payload),
+        miningCoinName: payload => optKeyCall('/sapi/v1/mining/pub/coinList', payload),
+        miningWorkerList: payload => privCall('/sapi/v1/mining/worker/list', payload),
+        miningDetails: payload => privCall('/sapi/v1/mining/worker/detail', payload),
+        miningEarnings: payload => privCall('/sapi/v1/mining/payment/list', payload),
+        miningPaymentList: payload => privCall('/sapi/v1/mining/payment/list', payload),
+        miningExtraBonusList: payload => privCall('/sapi/v1/mining/payment/other', payload),
+        miningAccountEarning: payload => privCall('/sapi/v1/mining/payment/uid', payload),
+        miningAccountList: payload => privCall('/sapi/v1/mining/statistics/user/list', payload),
+        miningHashrateResaleList: payload =>
+            privCall('/sapi/v1/mining/hash-transfer/config/details/list', payload),
+        miningHashrateResaleDetails: payload =>
+            privCall('/sapi/v1/mining/hash-transfer/profit/details', payload),
 
         // Utility endpoints
         privateRequest: (method, url, payload) => privCall(url, payload, method),
