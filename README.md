@@ -400,6 +400,7 @@ Following examples will use the `await` form, which requires some configuration 
 | httpPortfolioMargin | String | false | Changes the default portfolio margin (PAPI) endpoint |
 | testnet     | Boolean  | false    | Use the Binance demo trading environment (spot, USDⓈ-M and COIN-M futures) |
 | proxy       | String   | false    | HTTP(S) proxy URL (Node.js only)             |
+| timeout     | Number   | false    | Milliseconds before a REST request is aborted and its promise rejected, no timeout by default. An order can still have been placed when its request times out |
 
 List parameters such as `symbols`, `orderIdList` or `batchOrders` can be passed as plain arrays, they are JSON-encoded automatically:
 
