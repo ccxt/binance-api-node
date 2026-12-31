@@ -252,7 +252,7 @@ export interface PAPIEndpoints extends BinanceRestClient {
       origType: string;
     }>;
   }>;
-  papiUmCancelOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string }): Promise<{
+  papiUmCancelOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string }): Promise<{
     symbol: string;
     origClientOrderId: string;
     orderId: number;
@@ -284,7 +284,7 @@ export interface PAPIEndpoints extends BinanceRestClient {
     type: OrderType;
     side: OrderSide;
   }>>;
-  papiUmCancelConditionalOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string }): Promise<{
+  papiUmCancelConditionalOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string }): Promise<{
     symbol: string;
     origClientOrderId: string;
     orderId: number;
@@ -316,7 +316,7 @@ export interface PAPIEndpoints extends BinanceRestClient {
     type: OrderType;
     side: OrderSide;
   }>>;
-  papiCmCancelOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string }): Promise<{
+  papiCmCancelOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string }): Promise<{
     symbol: string;
     origClientOrderId: string;
     orderId: number;
@@ -348,7 +348,7 @@ export interface PAPIEndpoints extends BinanceRestClient {
     type: OrderType;
     side: OrderSide;
   }>>;
-  papiCmCancelConditionalOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string }): Promise<{
+  papiCmCancelConditionalOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string }): Promise<{
     symbol: string;
     origClientOrderId: string;
     orderId: number;
@@ -380,7 +380,7 @@ export interface PAPIEndpoints extends BinanceRestClient {
     type: OrderType;
     side: OrderSide;
   }>>;
-  papiMarginCancelOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string }): Promise<{
+  papiMarginCancelOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string }): Promise<{
     symbol: string;
     origClientOrderId: string;
     orderId: number;

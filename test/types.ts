@@ -294,6 +294,10 @@ test('types should compile correctly', async t => {
         price: '50000',
     })
     const getOrder = client.getOrder({ symbol: 'BTCUSDT', orderId: 12345 })
+    const getOrderBigId = client.getOrder({ symbol: 'ETHUSDT', orderId: '8389765512384743573' })
+    const pricesFor = client.prices({ symbols: ['BTCUSDT', 'ETHUSDT'] })
+    const minNotional = exchangeInfo.then(r => r.symbols[0].filters[0].minNotional?.length)
+    const postOnly: TimeInForce = TimeInForce.GTX
     const getOrderOco = client.getOrderOco({ orderListId: 12345 })
     const cancelOrder = client.cancelOrder({ symbol: 'BTCUSDT', orderId: 12345 })
     const cancelOrderOco = client.cancelOrderOco({ symbol: 'BTCUSDT', orderListId: 12345 })

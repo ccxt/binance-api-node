@@ -58,6 +58,8 @@ export enum TimeInForce {
   GTC = 'GTC', // Good Till Cancel
   IOC = 'IOC', // Immediate or Cancel
   FOK = 'FOK', // Fill or Kill
+  GTX = 'GTX', // Good Till Crossing (Post Only), futures
+  GTD = 'GTD', // Good Till Date, futures
   RPI = 'RPI'  // Retail Price Improvement
 }
 

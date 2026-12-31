@@ -172,7 +172,7 @@ export interface MarketEndpoints extends BinanceRestClient {
     lastId: number;
     count: number;
   }>>;
-  prices(): Promise<{ [key: string]: string }>;
+  prices(payload?: { symbol?: string; symbols?: string[] }): Promise<{ [key: string]: string }>;
   avgPrice(payload: { symbol: string }): Promise<{
     mins: number;
     price: string;

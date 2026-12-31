@@ -287,7 +287,7 @@ export interface DeliveryEndpoints extends BinanceRestClient {
     code?: number;
     msg?: string;
   }>>;
-  deliveryGetOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string }): Promise<{
+  deliveryGetOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string }): Promise<{
     orderId: number;
     symbol: string;
     status: OrderStatus;
@@ -316,7 +316,7 @@ export interface DeliveryEndpoints extends BinanceRestClient {
     activatePrice?: string;
     priceRate?: string;
   }>;
-  deliveryCancelOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string }): Promise<{
+  deliveryCancelOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string }): Promise<{
     orderId: number;
     symbol: string;
     status: OrderStatus;
@@ -347,7 +347,7 @@ export interface DeliveryEndpoints extends BinanceRestClient {
     code: number;
     msg: string;
   }>;
-  deliveryCancelBatchOrders(payload: { symbol: string; orderIdList: number[] }): Promise<Array<{
+  deliveryCancelBatchOrders(payload: { symbol: string; orderIdList: Array<number | BigNumberLike> }): Promise<Array<{
     orderId: number;
     symbol: string;
     status: OrderStatus;
@@ -406,7 +406,7 @@ export interface DeliveryEndpoints extends BinanceRestClient {
     activatePrice?: string;
     priceRate?: string;
   }>>;
-  deliveryAllOrders(payload: { symbol: string; orderId?: number; startTime?: number; endTime?: number; limit?: number }): Promise<Array<{
+  deliveryAllOrders(payload: { symbol: string; orderId?: number | string | BigNumberLike; startTime?: number; endTime?: number; limit?: number }): Promise<Array<{
     orderId: number;
     symbol: string;
     status: OrderStatus;
@@ -675,7 +675,7 @@ export interface DeliveryEndpoints extends BinanceRestClient {
       weight: string;
     }>;
   }>;
-  deliveryUpdateOrder(payload: { symbol: string; side: string; orderId?: number | string; origClientOrderId?: string; quantity?: number | string; price?: number | string; priceMatch?: string; modifyId?: number | string; recvWindow?: number | string; }): Promise<{
+  deliveryUpdateOrder(payload: { symbol: string; side: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string; quantity?: number | string; price?: number | string; priceMatch?: string; modifyId?: number | string; recvWindow?: number | string; }): Promise<{
     orderId: number;
     symbol: string;
     status: string;
@@ -729,7 +729,7 @@ export interface DeliveryEndpoints extends BinanceRestClient {
     code?: number;
     msg?: string;
   }>>;
-  deliveryOrderAmendments(payload: { symbol: string; orderId?: number | string; origClientOrderId?: string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
+  deliveryOrderAmendments(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
     amendment: {
       count: number;
       origQty: {
@@ -754,7 +754,7 @@ export interface DeliveryEndpoints extends BinanceRestClient {
     symbol: string;
     countdownTime: string;
   }>;
-  deliveryOpenOrder(payload: { symbol: string; orderId?: number | string; origClientOrderId?: string; recvWindow?: number | string; }): Promise<{
+  deliveryOpenOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string; recvWindow?: number | string; }): Promise<{
     orderId: number;
     symbol: string;
     status: string;
