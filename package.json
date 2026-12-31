@@ -6,6 +6,8 @@
   "types": "index.d.ts",
   "browser": {
     "crypto": false,
+    "https-proxy-agent": false,
+    "node-fetch": false,
     "./dist/http-client.js": "./dist/http-client.js"
   },
   "exports": {

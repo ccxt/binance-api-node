@@ -3,14 +3,15 @@ const isNode = (() => {
     // Check for Node.js specific features
     if (
         typeof process !== 'undefined' &&
-        process.versions !== null &&
-        process.versions.node !== null
+        // bundlers often provide a partial `process`: `versions` can be missing or empty
+        process.versions &&
+        process.versions.node
     ) {
         return true
     }
     // Check for Deno
     /* eslint-disable no-undef */
-    if (typeof Deno !== 'undefined' && Deno.version !== null) {
+    if (typeof Deno !== 'undefined' && Deno.version) {
         return true
     }
     /* eslint-enable no-undef */
