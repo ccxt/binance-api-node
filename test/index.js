@@ -1,4 +1,5 @@
 import test from 'ava'
+import { readFileSync } from 'fs'
 
 import Binance, { ErrorCodes } from 'index'
 import { candleFields, deliveryCandleFields } from 'http-client'
@@ -26,6 +27,19 @@ test('[REST] time', async t => {
 test('[REST] exchangeInfo', async t => {
     const res = await client.exchangeInfo()
     checkFields(t, res, ['timezone', 'serverTime', 'rateLimits', 'symbols'])
+})
+
+// The fields of every filter must be declared in `exchangeInfo` of types/generic.d.ts
+test('[REST] exchangeInfo filters match the type declarations', async t => {
+    const types = readFileSync('types/generic.d.ts', 'utf8')
+    const declaration = types.slice(types.indexOf('  exchangeInfo('))
+    const { symbols } = await client.exchangeInfo()
+
+    const fields = new Set()
+    symbols.forEach(s => s.filters.forEach(f => Object.keys(f).forEach(k => fields.add(k))))
+
+    t.true(fields.has('minNotional'))
+    fields.forEach(field => t.regex(declaration, new RegExp(`\\b${field}\\??: `), field))
 })
 
 test('[REST] book', async t => {
