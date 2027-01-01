@@ -409,7 +409,7 @@ export interface FuturesEndpoints extends BinanceRestClient {
     code?: number;
     msg?: string;
   }>>;
-  futuresGetOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string; conditional?: boolean; algoId?: number | string | BigNumberLike; clientAlgoId?: string }): Promise<{
+  futuresGetOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string; conditional?: boolean; algoId?: number | string | BigNumberLike; clientAlgoId?: string }): Promise<{
     orderId: number;
     symbol: string;
     status: OrderStatus;
@@ -450,7 +450,7 @@ export interface FuturesEndpoints extends BinanceRestClient {
     createTime?: number;
     triggerTime?: number;
   }>;
-  futuresCancelOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string; conditional?: boolean; algoId?: number | string | BigNumberLike; clientAlgoId?: string }): Promise<{
+  futuresCancelOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string; conditional?: boolean; algoId?: number | string | BigNumberLike; clientAlgoId?: string }): Promise<{
     orderId: number;
     symbol: string;
     status: OrderStatus;
@@ -482,7 +482,7 @@ export interface FuturesEndpoints extends BinanceRestClient {
     code: number;
     msg: string;
   }>;
-  futuresCancelBatchOrders(payload: { symbol: string; orderIdList: number[] }): Promise<Array<{
+  futuresCancelBatchOrders(payload: { symbol: string; orderIdList: Array<number | BigNumberLike> }): Promise<Array<{
     orderId: number;
     symbol: string;
     status: OrderStatus;
@@ -554,7 +554,7 @@ export interface FuturesEndpoints extends BinanceRestClient {
     createTime?: number;
     triggerTime?: number;
   }>>;
-  futuresAllOrders(payload: { symbol: string; orderId?: number; startTime?: number; endTime?: number; limit?: number; conditional?: boolean }): Promise<Array<{
+  futuresAllOrders(payload: { symbol: string; orderId?: number | string | BigNumberLike; startTime?: number; endTime?: number; limit?: number; conditional?: boolean }): Promise<Array<{
     orderId: number;
     symbol: string;
     status: OrderStatus;
@@ -1259,7 +1259,7 @@ export interface FuturesEndpoints extends BinanceRestClient {
     code?: number;
     msg?: string;
   }>>;
-  futuresOrderAmendments(payload: { symbol: string; orderId?: number | string; origClientOrderId?: string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
+  futuresOrderAmendments(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string; startTime?: number | string; endTime?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
     amendment: {
       count: number;
       origQty: {
@@ -1284,7 +1284,7 @@ export interface FuturesEndpoints extends BinanceRestClient {
     symbol: string;
     countdownTime: string;
   }>;
-  futuresOpenOrder(payload: { symbol: string; orderId?: number | string; origClientOrderId?: string; recvWindow?: number | string; }): Promise<{
+  futuresOpenOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string; recvWindow?: number | string; }): Promise<{
     orderId: number;
     symbol: string;
     status: string;

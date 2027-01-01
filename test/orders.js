@@ -386,6 +386,27 @@ const main = () => {
     })
 
     // Integration test - create and query OCO order
+    test('[ORDERS] Integration - query and cancel with a string orderId', async t => {
+        const currentPrice = await getCurrentPrice()
+        const { orderId } = await client.order({
+            symbol: 'BTCUSDT',
+            side: 'BUY',
+            type: 'LIMIT',
+            quantity: 0.001,
+            price: Math.floor(currentPrice * 0.9),
+            recvWindow: 60000,
+        })
+        const payload = { symbol: 'BTCUSDT', orderId: String(orderId), recvWindow: 60000 }
+
+        try {
+            const order = await client.getOrder(payload)
+            t.is(String(order.orderId), String(orderId))
+        } finally {
+            const canceled = await client.cancelOrder(payload)
+            t.is(canceled.status, 'CANCELED')
+        }
+    })
+
     test('[ORDERS] Integration - create, query, cancel OCO order', async t => {
         const currentPrice = await getCurrentPrice()
         // High take-profit price (10% above market)

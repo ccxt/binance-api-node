@@ -660,6 +660,36 @@ const main = () => {
         }
     })
 
+    // ===== Post Only and Good Till Date Order Tests =====
+
+    for (const timeInForce of ['GTX', 'GTD']) {
+        test(`[FUTURES] Integration - create and cancel ${timeInForce} order`, async t => {
+            const currentPrice = await getCurrentPrice()
+            const buyPrice = Math.floor(currentPrice * 0.9)
+            const order = await client.futuresOrder({
+                symbol: 'BTCUSDT',
+                side: 'BUY',
+                type: 'LIMIT',
+                quantity: Math.max(0.002, Math.ceil((100 / buyPrice) * 1000) / 1000),
+                price: buyPrice,
+                timeInForce,
+                // rounded to seconds by Binance, at least 10 minutes ahead
+                ...(timeInForce === 'GTD' ? { goodTillDate: Date.now() + 3600000 } : {}),
+                recvWindow: 60000,
+            })
+
+            try {
+                t.is(order.timeInForce, timeInForce)
+            } finally {
+                await client.futuresCancelOrder({
+                    symbol: 'BTCUSDT',
+                    orderId: String(order.orderId),
+                    recvWindow: 60000,
+                })
+            }
+        })
+    }
+
     // ===== RPI Order Tests =====
 
     test('[FUTURES] Integration - create and cancel RPI order', async t => {

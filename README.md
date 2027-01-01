@@ -4112,8 +4112,10 @@ console.log(
 
 | Param      | Type   | Required | Description                |
 | ---------- | ------ | -------- | -------------------------- |
-| asset      | String | true     |
+| coin       | String | true     | The coin name              |
+| network    | String | false    | The network name           |
 | address    | String | true     |
+| addressTag | String | false    | Secondary address identifier (memo, tag) |
 | amount     | Number | true     |
 | name       | String | false    | Description of the address |
 | recvWindow | Number | false    |

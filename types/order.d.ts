@@ -1,3 +1,4 @@
+import { BigNumberLike } from './shared';
 import { BinanceRestClient, OrderSide, OrderStatus, OrderType, TimeInForce } from './base';
 
 export interface OrderEndpoints extends BinanceRestClient {
@@ -238,7 +239,7 @@ export interface OrderEndpoints extends BinanceRestClient {
       discount: string;
     };
   }>;
-  getOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string }): Promise<{
+  getOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string }): Promise<{
     symbol: string;
     orderId: number;
     orderListId: number;
@@ -287,7 +288,7 @@ export interface OrderEndpoints extends BinanceRestClient {
       clientOrderId: string;
     }>;
   }>;
-  cancelOrder(payload: { symbol: string; orderId?: number; origClientOrderId?: string; newClientOrderId?: string }): Promise<{
+  cancelOrder(payload: { symbol: string; orderId?: number | string | BigNumberLike; origClientOrderId?: string; newClientOrderId?: string }): Promise<{
     symbol: string;
     origClientOrderId: string;
     orderId: number;
@@ -478,7 +479,7 @@ export interface OrderEndpoints extends BinanceRestClient {
     peggedPrice?: string;
     expiryReason?: string;
   }>>;
-  allOrders(payload: { symbol: string; orderId?: number; startTime?: number; endTime?: number; limit?: number }): Promise<Array<{
+  allOrders(payload: { symbol: string; orderId?: number | string | BigNumberLike; startTime?: number; endTime?: number; limit?: number }): Promise<Array<{
     symbol: string;
     orderId: number;
     orderListId: number;
@@ -808,7 +809,7 @@ export interface OrderEndpoints extends BinanceRestClient {
       discount: string;
     };
   }>;
-  orderAmendKeepPriority(payload: { symbol: string; newQty: number | string; orderId?: number | string; origClientOrderId?: string; newClientOrderId?: string; recvWindow?: number | string; }): Promise<{
+  orderAmendKeepPriority(payload: { symbol: string; newQty: number | string; orderId?: number | string | BigNumberLike; origClientOrderId?: string; newClientOrderId?: string; recvWindow?: number | string; }): Promise<{
     transactTime: number;
     executionId: number;
     amendedOrder: {
@@ -858,7 +859,7 @@ export interface OrderEndpoints extends BinanceRestClient {
       }>;
     };
   }>;
-  orderAmendments(payload: { symbol: string; orderId: number | string; fromExecutionId?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
+  orderAmendments(payload: { symbol: string; orderId: number | string | BigNumberLike; fromExecutionId?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
     symbol: string;
     orderId: number;
     executionId: number;
@@ -916,7 +917,7 @@ export interface OrderEndpoints extends BinanceRestClient {
       discount: string;
     };
   }>;
-  myAllocations(payload: { symbol: string; startTime?: number | string; endTime?: number | string; fromAllocationId?: number | string; limit?: number | string; orderId?: number | string; recvWindow?: number | string; }): Promise<Array<{
+  myAllocations(payload: { symbol: string; startTime?: number | string; endTime?: number | string; fromAllocationId?: number | string; limit?: number | string; orderId?: number | string | BigNumberLike; recvWindow?: number | string; }): Promise<Array<{
     symbol: string;
     allocationId: number;
     allocationType: string;
@@ -932,7 +933,7 @@ export interface OrderEndpoints extends BinanceRestClient {
     isMaker: boolean;
     isAllocator: boolean;
   }>>;
-  myPreventedMatches(payload: { symbol: string; preventedMatchId?: number | string; orderId?: number | string; fromPreventedMatchId?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
+  myPreventedMatches(payload: { symbol: string; preventedMatchId?: number | string; orderId?: number | string | BigNumberLike; fromPreventedMatchId?: number | string; limit?: number | string; recvWindow?: number | string; }): Promise<Array<{
     symbol: string;
     preventedMatchId: number;
     takerOrderId: number;

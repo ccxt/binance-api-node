@@ -1,3 +1,4 @@
+import { BigNumberLike } from './shared';
 import { BinanceRestClient } from './base';
 import { OrderType, OrderSide, TimeInForce } from './base';
 
@@ -694,7 +695,7 @@ export interface MarginEndpoints extends BinanceRestClient {
     limit: number;
     count: number;
   }>>;
-  marginMyPreventedMatches(payload: { symbol: string; preventedMatchId?: number | string; orderId?: number | string; fromPreventedMatchId?: number | string; isIsolated?: string; recvWindow?: number | string; }): Promise<Array<{
+  marginMyPreventedMatches(payload: { symbol: string; preventedMatchId?: number | string; orderId?: number | string | BigNumberLike; fromPreventedMatchId?: number | string; isIsolated?: string; recvWindow?: number | string; }): Promise<Array<{
     symbol: string;
     preventedMatchId: number;
     takerOrderId: number;

@@ -141,6 +141,8 @@ export const TimeInForce = {
     GTC: 'GTC',
     IOC: 'IOC',
     FOK: 'FOK',
+    GTX: 'GTX',
+    GTD: 'GTD',
     RPI: 'RPI',
 }
 
