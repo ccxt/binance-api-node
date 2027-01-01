@@ -80,6 +80,19 @@ const main = () => {
 
     // ===== Account Information Tests =====
 
+    test('[ACCOUNT] accountInfo - useServerTime works again with the same payload', async t => {
+        // The local clock is 10 minutes slow, so a request signed with it is rejected
+        const skewed = Binance({ ...binanceConfig, getTime: () => Date.now() - 600000 })
+        const payload = { useServerTime: true, recvWindow: 10000 }
+
+        t.truthy((await skewed.accountInfo(payload)).balances)
+        t.truthy((await skewed.accountInfo(payload)).balances)
+        t.deepEqual(payload, { useServerTime: true, recvWindow: 10000 })
+
+        const error = await t.throwsAsync(skewed.accountInfo({ recvWindow: 10000 }))
+        t.is(error.code, -1021)
+    })
+
     test('[ACCOUNT] accountInfo - get account information', async t => {
         try {
             const accountInfo = await client.accountInfo({

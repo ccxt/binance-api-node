@@ -43,7 +43,8 @@ const getEndpoint = (endpoints, path, testnet, forceDelivery) => {
     // `/futures/data/*` statistics exist on both the USDⓈ-M and the COIN-M hosts,
     // `forceDelivery` selects the COIN-M one
     const isDelivery = path.includes('/dapi') || Boolean(forceDelivery)
-    const isFutures = !isDelivery && (path.includes('/fapi') || path.includes('/futures'))
+    // spot paths can contain `/futures` too, e.g. `/sapi/v1/copyTrading/futures/userStatus`
+    const isFutures = !isDelivery && (path.includes('/fapi') || path.startsWith('/futures/'))
     const isPortfolioMargin = path.includes('/papi')
 
     if (testnet) {
@@ -254,23 +255,22 @@ const privateCall =
         pubCall,
         testnet,
     }) =>
-    (path, data = {}, method = 'GET', noData, noExtra) => {
+    (path, payload = {}, method = 'GET', noData, noExtra) => {
         if (!apiKey || (!apiSecret && !privateKey)) {
             throw new Error(
                 'You need to pass an API key and secret/privateKey to make authenticated calls.',
             )
         }
 
+        // `useServerTime` is an option of this client, not a Binance parameter
+        const { useServerTime, ...data } = payload || {}
+
         return (
-            data && data.useServerTime
+            useServerTime
                 ? pubCall('/api/v3/time').then(r => r.serverTime)
                 : Promise.resolve(getTime())
         )
             .then(timestamp => {
-                if (data) {
-                    delete data.useServerTime
-                }
-
                 const queryString = makeQueryString({ ...data, timestamp })
                 const dataToSign = queryString.substr(1)
 

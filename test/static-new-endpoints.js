@@ -2219,3 +2219,35 @@ test.serial('[REST] user data stream endpoints are not signed', async t => {
     t.is(intercepted.method, 'PUT')
     t.deepEqual(intercepted.query, { listenKey: 'abc' })
 })
+
+test.serial('[REST] useServerTime is not sent and the payload is left untouched', async t => {
+    nock.cleanAll()
+    let timeCalls = 0
+    nock('https://api.binance.com')
+        .persist()
+        .get('/api/v3/time')
+        .reply(200, () => {
+            timeCalls++
+            return { serverTime: 1234567890123 }
+        })
+        .get(/account/)
+        .reply(200, record)
+
+    const payload = { useServerTime: true, recvWindow: 5000 }
+    for (const calls of [1, 2]) {
+        await binance.accountInfo(payload)
+        t.is(timeCalls, calls)
+        t.is(intercepted.query.timestamp, '1234567890123')
+        t.is(intercepted.query.recvWindow, '5000')
+        t.false('useServerTime' in intercepted.query)
+    }
+    t.deepEqual(payload, { useServerTime: true, recvWindow: 5000 })
+})
+
+test.serial('[REST] spot paths containing /futures use the spot host', async t => {
+    await binance.privateRequest('GET', '/sapi/v1/copyTrading/futures/userStatus', {})
+    t.is(intercepted.host, 'api.binance.com')
+
+    await binance.publicRequest('GET', '/futures/data/openInterestHist', { symbol: 'BTCUSDT' })
+    t.is(intercepted.host, 'fapi.binance.com')
+})
