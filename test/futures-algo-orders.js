@@ -173,7 +173,14 @@ const main = () => {
         // Orders array may be empty if no open algo orders
         if (orders.length > 0) {
             const [order] = orders
-            checkFields(t, order, ['symbol', 'algoId', 'clientAlgoId', 'side', 'type', 'algoType'])
+            checkFields(t, order, [
+                'symbol',
+                'algoId',
+                'clientAlgoId',
+                'side',
+                'orderType',
+                'algoType',
+            ])
         }
     })
 
