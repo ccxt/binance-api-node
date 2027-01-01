@@ -184,6 +184,23 @@ test('[WS] allMiniTickers', t => {
     })
 })
 
+test('[WS] allMiniTickers - cleanup function stops the stream', async t => {
+    let received = 0
+    await new Promise(resolve => {
+        const clean = client.ws.allMiniTickers(() => {
+            received++
+            clean()
+            resolve()
+        })
+    })
+
+    // The stream sends an update every second, allow for one already in flight
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    const afterClose = received
+    await new Promise(resolve => setTimeout(resolve, 5000))
+    t.is(received, afterClose)
+})
+
 test('[WS] futuresTicker - single symbol', t => {
     return new Promise(resolve => {
         const clean = client.ws.futuresTicker('BTCUSDT', ticker => {
