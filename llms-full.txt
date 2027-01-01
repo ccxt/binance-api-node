@@ -27,6 +27,7 @@ Options (all optional):
 | `httpBase`, `httpFutures`, `httpDelivery`, `httpPortfolioMargin` | Override REST hosts |
 | `wsBase`, `wsFutures`, `wsDelivery` | Override WebSocket hosts |
 | `proxy` | HTTP(S) proxy URL, Node.js only |
+| `timeout` | Milliseconds before a REST request is aborted and its promise rejected, no timeout by default. An order can still have been placed when its request times out |
 | `getTime` | Custom timestamp function, defaults to `Date.now` |
 
 ## Calling conventions
